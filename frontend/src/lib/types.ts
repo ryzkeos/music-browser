@@ -1,0 +1,73 @@
+export interface Genre {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface Artist {
+  id: string;
+  genre_id: string;
+  name: string;
+  bio: string;
+  image_url: string;
+}
+
+export interface Album {
+  id: string;
+  artist_id: string;
+  title: string;
+  year: number | null;
+  cover_url: string;
+}
+
+export interface SongSummary {
+  id: string;
+  artist_id: string;
+  album_id: string | null;
+  title: string;
+  track_number: number | null;
+  duration_seconds: number | null;
+  year: number | null;
+  writers: string;
+  producers: string;
+  description: string;
+  has_lyrics: boolean;
+}
+
+export type GenreListItem = Genre & { artist_count: number };
+export type ArtistListItem = Artist & { album_count: number; song_count: number };
+export type AlbumListItem = Album & { song_count: number };
+
+export interface GenreDetail {
+  genre: Genre;
+  artists: ArtistListItem[];
+}
+
+export interface ArtistDetail {
+  artist: Artist;
+  genre: Genre;
+  albums: AlbumListItem[];
+  songs: SongSummary[];
+}
+
+export interface AlbumDetail {
+  album: Album;
+  artist: Artist;
+  genre: Genre;
+  songs: SongSummary[];
+}
+
+export interface SongDetail {
+  song: SongSummary;
+  artist: Artist;
+  genre: Genre;
+  album: Album | null;
+  artist_albums: Album[];
+}
+
+export interface LyricsDetail {
+  song: SongSummary;
+  artist: Artist;
+  genre: Genre;
+  lyrics: string;
+}

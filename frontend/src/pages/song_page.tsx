@@ -1,0 +1,133 @@
+import { useState, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AsyncView } from '../components/async_view';
+import { Breadcrumbs } from '../components/breadcrumbs';
+import { FormModal } from '../components/form_modal';
+import { EditIcon, TrashIcon } from '../components/icons';
+import { PageHead } from '../components/page_head';
+import { DetailSkeleton } from '../components/skeleton';
+import { use_auth } from '../context/auth_context';
+import { use_ui } from '../context/ui_context';
+import { use_async } from '../hooks/use_async';
+import { use_delete } from '../hooks/use_delete';
+import { use_document_title } from '../hooks/use_document_title';
+import { api } from '../lib/api';
+import { song_fields, song_initial, song_payload } from '../lib/forms';
+import { format_duration, show } from '../lib/format';
+
+function InfoItem({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="info_item">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+export function SongPage() {
+  const { song_id = '' } = useParams();
+  const navigate = useNavigate();
+  const { is_admin } = use_auth();
+  const { notify } = use_ui();
+  const state = use_async(() => api.get_song(song_id), [song_id]);
+  const [is_editing, set_is_editing] = useState(false);
+  const go_to_artist = () => navigate(state.data ? `/artists/${state.data.artist.id}` : '/browse');
+  const { request_delete, is_busy } = use_delete(go_to_artist);
+  use_document_title(state.data?.song.title ?? null);
+
+  return (
+    <AsyncView state={state} skeleton={<DetailSkeleton />}>
+      {({ song, artist, genre, album, artist_albums }) => {
+        const actions = is_admin ? (
+          <>
+            <button type="button" className="button" onClick={() => set_is_editing(true)} disabled={is_busy}>
+              <EditIcon />
+              Edit info
+            </button>
+            <button
+              type="button"
+              className="button button_danger"
+              disabled={is_busy}
+              onClick={() =>
+                request_delete({
+                  resource: 'songs',
+                  id: song.id,
+                  title: 'Delete song',
+                  message: `Delete "${song.title}" and its lyrics? This cannot be undone.`,
+                  success: 'Song deleted',
+                })
+              }
+            >
+              <TrashIcon />
+              Delete
+            </button>
+          </>
+        ) : undefined;
+
+        return (
+          <>
+            <Breadcrumbs
+              crumbs={[
+                { label: 'Genres', to: '/browse' },
+                { label: genre.name, to: `/genres/${genre.id}` },
+                { label: artist.name, to: `/artists/${artist.id}` },
+                { label: song.title },
+              ]}
+            />
+            <PageHead title={song.title} subtitle={`By ${artist.name}`} actions={actions} />
+
+            <section className="section" aria-labelledby="info_heading">
+              <h2 id="info_heading" className="section_title">
+                Information
+              </h2>
+              <dl className="info_grid">
+                <InfoItem label="Artist">
+                  <Link to={`/artists/${artist.id}`}>{artist.name}</Link>
+                </InfoItem>
+                <InfoItem label="Album">
+                  {album ? <Link to={`/albums/${album.id}`}>{album.title}</Link> : 'Single'}
+                </InfoItem>
+                <InfoItem label="Genre">
+                  <Link to={`/genres/${genre.id}`}>{genre.name}</Link>
+                </InfoItem>
+                <InfoItem label="Year">{show(song.year)}</InfoItem>
+                <InfoItem label="Duration">{format_duration(song.duration_seconds)}</InfoItem>
+                <InfoItem label="Track number">{show(song.track_number)}</InfoItem>
+                <InfoItem label="Writers">{show(song.writers)}</InfoItem>
+                <InfoItem label="Producers">{show(song.producers)}</InfoItem>
+              </dl>
+              {song.description && <p className="song_description">{song.description}</p>}
+            </section>
+
+            <div className="page_actions">
+              {song.has_lyrics || is_admin ? (
+                <Link to={`/songs/${song.id}/lyrics`} className="button button_primary button_large">
+                  {song.has_lyrics ? 'Lyrics' : 'Add lyrics'}
+                </Link>
+              ) : (
+                <span className="button button_large" aria-disabled="true">
+                  No lyrics yet
+                </span>
+              )}
+            </div>
+
+            {is_editing && (
+              <FormModal
+                title="Edit song"
+                fields={song_fields(artist_albums)}
+                initial={song_initial(song)}
+                submit_label="Save changes"
+                on_submit={async (values) => {
+                  await api.save('songs', song.id, song_payload(values, artist.id));
+                  notify('Song updated', 'success');
+                  state.reload();
+                }}
+                on_close={() => set_is_editing(false)}
+              />
+            )}
+          </>
+        );
+      }}
+    </AsyncView>
+  );
+}

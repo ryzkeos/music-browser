@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react';
+import type { AsyncState } from '../hooks/use_async';
+
+interface AsyncViewProps<T> {
+  state: AsyncState<T>;
+  skeleton: ReactNode;
+  children: (data: T) => ReactNode;
+}
+
+function ErrorBox({ message, on_retry }: { message: string; on_retry: () => void }) {
+  return (
+    <div className="state_box state_box_error" role="alert">
+      <h2 className="state_title">Could not load this page</h2>
+      <p className="state_text">{message}</p>
+      <button type="button" className="button" onClick={on_retry}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export function AsyncView<T>({ state, skeleton, children }: AsyncViewProps<T>) {
+  if (state.data !== null) {
+    return (
+      <>
+        {state.error && <ErrorBox message={state.error} on_retry={state.reload} />}
+        {children(state.data)}
+      </>
+    );
+  }
+  if (state.error) return <ErrorBox message={state.error} on_retry={state.reload} />;
+  return <>{skeleton}</>;
+}

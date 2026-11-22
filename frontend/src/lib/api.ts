@@ -1,0 +1,92 @@
+import type {
+  AlbumDetail,
+  ArtistDetail,
+  GenreDetail,
+  GenreListItem,
+  LyricsDetail,
+  SongDetail,
+} from './types';
+
+export type Resource = 'genres' | 'artists' | 'albums' | 'songs';
+export type Payload = Record<string, unknown>;
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const FALLBACK_MESSAGE = 'something went wrong. please try again.';
+const NETWORK_MESSAGE = 'cannot reach the server. check your connection and try again.';
+
+let on_unauthorized: (() => void) | null = null;
+
+export function set_unauthorized_handler(handler: (() => void) | null): void {
+  on_unauthorized = handler;
+}
+
+export function error_message(error: unknown): string {
+  const text = error instanceof Error ? error.message : FALLBACK_MESSAGE;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      credentials: 'same-origin',
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, NETWORK_MESSAGE);
+  }
+
+  if (response.status === 204) return undefined as T;
+
+  let payload: unknown = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && path !== '/auth/login') on_unauthorized?.();
+    const message =
+      typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
+        ? payload.error
+        : FALLBACK_MESSAGE;
+    throw new ApiError(response.status, message);
+  }
+
+  return payload as T;
+}
+
+function encode(id: string): string {
+  return encodeURIComponent(id);
+}
+
+export const api = {
+  get_session: () => request<{ is_admin: boolean }>('GET', '/auth/me'),
+  login: (password: string) => request<{ is_admin: boolean }>('POST', '/auth/login', { password }),
+  logout: () => request<{ is_admin: boolean }>('POST', '/auth/logout'),
+
+  list_genres: () => request<GenreListItem[]>('GET', '/genres'),
+  get_genre: (id: string) => request<GenreDetail>('GET', `/genres/${encode(id)}`),
+  get_artist: (id: string) => request<ArtistDetail>('GET', `/artists/${encode(id)}`),
+  get_album: (id: string) => request<AlbumDetail>('GET', `/albums/${encode(id)}`),
+  get_song: (id: string) => request<SongDetail>('GET', `/songs/${encode(id)}`),
+  get_lyrics: (id: string) => request<LyricsDetail>('GET', `/songs/${encode(id)}/lyrics`),
+
+  save: (resource: Resource, id: string | null, payload: Payload) =>
+    id
+      ? request<{ id: string }>('PUT', `/${resource}/${encode(id)}`, payload)
+      : request<{ id: string }>('POST', `/${resource}`, payload),
+  save_lyrics: (id: string, lyrics: string) => request<{ id: string }>('PUT', `/songs/${encode(id)}/lyrics`, { lyrics }),
+  remove: (resource: Resource, id: string) => request<void>('DELETE', `/${resource}/${encode(id)}`),
+};
