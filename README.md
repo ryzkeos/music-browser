@@ -58,3 +58,4 @@ Published: November 2026
 - v0.1: first build with cover page, browsing stack, admin login and content management
 - v0.2: search across genres, artists, albums and songs with a type filter
 - v0.3: admin image upload for artist photos and album covers (png, jpg, webp, up to 2 MB)
+- v0.4: stack navigation with a scrollable trail, back button, level label and slide transitions

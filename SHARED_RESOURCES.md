@@ -24,6 +24,8 @@ Things other agents should reuse instead of recreating.
 - `context/auth_context.tsx`: use_auth() gives is_admin, login, logout
 - `components/form_modal.tsx`: floating label form dialog for all add and edit flows
 - `components/image_field.tsx`: file upload field used by form_modal for field type `image`
+- `components/stack_trail.tsx`: StackTrail takes `levels` ({ label, to? }, last one is current). Use it on every browse page. Max depth is 5
+- `components/browse_layout.tsx`: stack_depth() maps routes to levels and picks the slide direction
 - `components/search_box.tsx`, `pages/search_page.tsx`
 - `components/modal.tsx`: focus trapped dialog base
 - `components/entity_card.tsx`, `song_row.tsx`, `page_head.tsx`, `breadcrumbs.tsx`, `empty_state.tsx`, `async_view.tsx`, `skeleton.tsx`

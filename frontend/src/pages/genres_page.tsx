@@ -5,6 +5,7 @@ import { EntityCard } from '../components/entity_card';
 import { FormModal } from '../components/form_modal';
 import { PlusIcon } from '../components/icons';
 import { PageHead } from '../components/page_head';
+import { StackTrail } from '../components/stack_trail';
 import { CardGridSkeleton } from '../components/skeleton';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
@@ -33,6 +34,7 @@ export function GenresPage() {
 
   return (
     <>
+      <StackTrail levels={[{ label: 'Genres' }]} />
       <PageHead title="Genres" subtitle="Pick a genre to see its artists." actions={add_button} />
       <AsyncView state={state} skeleton={<CardGridSkeleton />}>
         {(genres) =>

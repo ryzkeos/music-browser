@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
-import { Breadcrumbs } from '../components/breadcrumbs';
+import { StackTrail } from '../components/stack_trail';
 import { EmptyState } from '../components/empty_state';
 import { EntityCard } from '../components/entity_card';
 import { FormModal } from '../components/form_modal';
@@ -64,8 +64,8 @@ export function ArtistPage() {
 
         return (
           <>
-            <Breadcrumbs
-              crumbs={[
+            <StackTrail
+              levels={[
                 { label: 'Genres', to: '/browse' },
                 { label: genre.name, to: `/genres/${genre.id}` },
                 { label: artist.name },

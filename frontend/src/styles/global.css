@@ -185,9 +185,6 @@ textarea {
 }
 
 .app_header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg_page) 90%, transparent);
   backdrop-filter: blur(10px);
@@ -232,14 +229,15 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: var(--space_5);
+  --page_pad: var(--space_4);
   max-width: 72rem;
   margin: 0 auto;
-  padding: var(--space_5) var(--space_4) var(--space_7);
+  padding: var(--space_3) var(--page_pad) var(--space_7);
 }
 
 @media (min-width: 48rem) {
   .page {
-    padding-inline: var(--space_6);
+    --page_pad: var(--space_6);
   }
 }
 
@@ -252,40 +250,6 @@ textarea {
 .section_title {
   font-size: var(--text_lg);
   font-weight: 700;
-}
-
-.breadcrumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space_1);
-  color: var(--text_muted);
-  font-size: var(--text_sm);
-}
-
-.breadcrumbs li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space_1);
-  min-width: 0;
-}
-
-.breadcrumbs a {
-  color: var(--text_muted);
-}
-
-.crumb_label {
-  display: inline-block;
-  max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
-}
-
-.crumb_separator {
-  width: 1rem;
-  height: 1rem;
 }
 
 .page_head {
@@ -1040,4 +1004,160 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space_2);
+}
+
+.stack_trail {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  margin-inline: calc(var(--page_pad) * -1);
+  padding: var(--space_2) var(--page_pad) var(--space_1);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg_page) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.stack_row {
+  display: flex;
+  align-items: center;
+  gap: var(--space_2);
+}
+
+.stack_back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.stack_back {
+  border: 1px solid var(--border_strong);
+  border-radius: 50%;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.stack_back:hover {
+  background: var(--bg_hover);
+}
+
+.stack_scroller {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stack_scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.stack_fade_left {
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem);
+}
+
+.stack_fade_right {
+  mask-image: linear-gradient(to left, transparent, #000 1.5rem);
+}
+
+.stack_fade_left.stack_fade_right {
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+}
+
+.stack_list {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  gap: var(--space_1);
+}
+
+.stack_item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space_1);
+  scroll-snap-align: end;
+  white-space: nowrap;
+}
+
+.stack_chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 14rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space_3);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text_muted);
+  font-size: var(--text_sm);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+a.stack_chip:hover {
+  border-color: var(--border_strong);
+  background: var(--bg_hover);
+  color: var(--text);
+}
+
+.stack_chip_current {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.stack_separator {
+  width: 1rem;
+  height: 1rem;
+  color: var(--text_muted);
+}
+
+.stack_level {
+  padding-left: calc(2.75rem + var(--space_2));
+  color: var(--text_muted);
+  font-size: 0.75rem;
+}
+
+.stack_level_root {
+  padding-left: var(--space_1);
+}
+
+@keyframes enter_forward {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes enter_back {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page_enter_forward {
+  animation: enter_forward 0.24s ease-out;
+}
+
+.page_enter_back {
+  animation: enter_back 0.24s ease-out;
 }

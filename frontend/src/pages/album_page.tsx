@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
-import { Breadcrumbs } from '../components/breadcrumbs';
+import { StackTrail } from '../components/stack_trail';
 import { EmptyState } from '../components/empty_state';
 import { FormModal } from '../components/form_modal';
 import { PlusIcon } from '../components/icons';
@@ -40,8 +40,8 @@ export function AlbumPage() {
 
         return (
           <>
-            <Breadcrumbs
-              crumbs={[
+            <StackTrail
+              levels={[
                 { label: 'Genres', to: '/browse' },
                 { label: genre.name, to: `/genres/${genre.id}` },
                 { label: artist.name, to: `/artists/${artist.id}` },

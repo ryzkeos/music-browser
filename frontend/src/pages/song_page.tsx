@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
-import { Breadcrumbs } from '../components/breadcrumbs';
+import { StackTrail } from '../components/stack_trail';
 import { FormModal } from '../components/form_modal';
 import { EditIcon, TrashIcon } from '../components/icons';
 import { PageHead } from '../components/page_head';
@@ -66,8 +66,8 @@ export function SongPage() {
 
         return (
           <>
-            <Breadcrumbs
-              crumbs={[
+            <StackTrail
+              levels={[
                 { label: 'Genres', to: '/browse' },
                 { label: genre.name, to: `/genres/${genre.id}` },
                 { label: artist.name, to: `/artists/${artist.id}` },

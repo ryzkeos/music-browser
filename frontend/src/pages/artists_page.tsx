@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
-import { Breadcrumbs } from '../components/breadcrumbs';
+import { StackTrail } from '../components/stack_trail';
 import { EmptyState } from '../components/empty_state';
 import { EntityCard } from '../components/entity_card';
 import { FormModal } from '../components/form_modal';
@@ -47,7 +47,7 @@ export function ArtistsPage() {
 
         return (
           <>
-            <Breadcrumbs crumbs={[{ label: 'Genres', to: '/browse' }, { label: genre.name }]} />
+            <StackTrail levels={[{ label: 'Genres', to: '/browse' }, { label: genre.name }]} />
             <PageHead title={genre.name} subtitle={genre.description || 'Pick an artist to see their songs and albums.'} actions={add_button} />
             {artists.length === 0 ? (
               <EmptyState
