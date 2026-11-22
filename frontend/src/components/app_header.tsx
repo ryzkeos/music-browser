@@ -4,6 +4,7 @@ import { use_ui } from '../context/ui_context';
 import { use_busy } from '../hooks/use_busy';
 import { error_message } from '../lib/api';
 import { LogoutIcon } from './icons';
+import { SearchBox } from './search_box';
 
 export function AppHeader() {
   const { is_admin, is_ready, logout } = use_auth();
@@ -26,6 +27,7 @@ export function AppHeader() {
         <Link to="/browse" className="app_title">
           Music Browser
         </Link>
+        <SearchBox />
         <div className="header_actions">
           {is_admin && (
             <>

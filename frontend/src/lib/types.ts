@@ -71,3 +71,21 @@ export interface LyricsDetail {
   genre: Genre;
   lyrics: string;
 }
+
+export interface SearchSong {
+  id: string;
+  title: string;
+  artist_id: string;
+  artist_name: string;
+  album_id: string | null;
+}
+
+export interface SearchResults {
+  query: string;
+  genres: Genre[];
+  artists: (Artist & { genre_name: string })[];
+  albums: (Album & { artist_name: string })[];
+  songs: SearchSong[];
+}
+
+export type SearchType = 'genres' | 'artists' | 'albums' | 'songs';

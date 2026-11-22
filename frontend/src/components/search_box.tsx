@@ -1,0 +1,34 @@
+import { useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+export function SearchBox() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const initial = location.pathname === '/search' ? (new URLSearchParams(location.search).get('q') ?? '') : '';
+  const [value, set_value] = useState(initial);
+
+  const handle_submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = value.trim();
+    if (query.length < 2) return;
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+  };
+
+  return (
+    <form className="search_box" role="search" onSubmit={handle_submit}>
+      <input
+        type="search"
+        name="q"
+        value={value}
+        maxLength={100}
+        autoComplete="off"
+        placeholder="Search music"
+        aria-label="Search genres, artists, albums and songs"
+        onChange={(event) => set_value(event.target.value)}
+      />
+      <button type="submit" className="button" disabled={value.trim().length < 2}>
+        Search
+      </button>
+    </form>
+  );
+}

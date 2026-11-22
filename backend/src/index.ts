@@ -5,12 +5,14 @@ import { HttpError, parse_cookies, read_json_body, send_json, set_security_heade
 import { register_admin_routes } from './routes/admin_routes.js';
 import { register_auth_routes } from './routes/auth_routes.js';
 import { register_public_routes } from './routes/public_routes.js';
+import { register_search_routes } from './routes/search_routes.js';
 import { Router } from './router.js';
 import { serve_static } from './static_files.js';
 
 const router = new Router();
 register_auth_routes(router);
 register_public_routes(router);
+register_search_routes(router);
 register_admin_routes(router);
 
 async function handle_api(req: IncomingMessage, res: ServerResponse, pathname: string): Promise<void> {

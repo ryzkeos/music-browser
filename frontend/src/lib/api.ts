@@ -4,6 +4,8 @@ import type {
   GenreDetail,
   GenreListItem,
   LyricsDetail,
+  SearchResults,
+  SearchType,
   SongDetail,
 } from './types';
 
@@ -82,6 +84,12 @@ export const api = {
   get_album: (id: string) => request<AlbumDetail>('GET', `/albums/${encode(id)}`),
   get_song: (id: string) => request<SongDetail>('GET', `/songs/${encode(id)}`),
   get_lyrics: (id: string) => request<LyricsDetail>('GET', `/songs/${encode(id)}/lyrics`),
+
+  search: (query: string, type: SearchType | '') => {
+    const params = new URLSearchParams({ q: query });
+    if (type) params.set('type', type);
+    return request<SearchResults>('GET', `/search?${params.toString()}`);
+  },
 
   save: (resource: Resource, id: string | null, payload: Payload) =>
     id

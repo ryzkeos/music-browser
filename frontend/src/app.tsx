@@ -8,6 +8,7 @@ import { CoverPage } from './pages/cover_page';
 import { GenresPage } from './pages/genres_page';
 import { LyricsPage } from './pages/lyrics_page';
 import { NotFoundPage } from './pages/not_found_page';
+import { SearchPage } from './pages/search_page';
 import { SongPage } from './pages/song_page';
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
         <Route path="albums/:album_id" element={<AlbumPage />} />
         <Route path="songs/:song_id" element={<SongPage />} />
         <Route path="songs/:song_id/lyrics" element={<LyricsPage />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="admin" element={<AdminLoginPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
