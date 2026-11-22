@@ -35,14 +35,14 @@ export function error_message(error: unknown): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, file?: File): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
       credentials: 'same-origin',
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: file ? { 'Content-Type': file.type } : body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: file ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
   } catch {
     throw new ApiError(0, NETWORK_MESSAGE);
@@ -90,6 +90,8 @@ export const api = {
     if (type) params.set('type', type);
     return request<SearchResults>('GET', `/search?${params.toString()}`);
   },
+
+  upload_image: (file: File) => request<{ url: string }>('POST', '/uploads', undefined, file),
 
   save: (resource: Resource, id: string | null, payload: Payload) =>
     id

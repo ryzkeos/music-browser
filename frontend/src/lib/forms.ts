@@ -2,7 +2,7 @@ import { format_duration, parse_duration, parse_whole_number } from './format';
 import type { Payload } from './api';
 import type { Album, Artist, Genre, SongSummary } from './types';
 
-export type FieldType = 'text' | 'textarea' | 'url' | 'number' | 'select';
+export type FieldType = 'text' | 'textarea' | 'url' | 'number' | 'select' | 'image';
 
 export interface SelectOption {
   value: string;
@@ -37,7 +37,7 @@ export function genre_payload(values: FormValues): Payload {
 export const artist_fields: FieldDef[] = [
   { name: 'name', label: 'Artist name', type: 'text', required: true, max_length: 120 },
   { name: 'bio', label: 'Bio', type: 'textarea', max_length: 4000, rows: 5 },
-  { name: 'image_url', label: 'Image link (https)', type: 'url', max_length: 2048 },
+  { name: 'image_url', label: 'Image', type: 'image' },
 ];
 
 export function artist_initial(artist: Artist | null): FormValues {
@@ -51,7 +51,7 @@ export function artist_payload(values: FormValues, genre_id: string): Payload {
 export const album_fields: FieldDef[] = [
   { name: 'title', label: 'Album title', type: 'text', required: true, max_length: 160 },
   { name: 'year', label: 'Year', type: 'number', max_length: 4 },
-  { name: 'cover_url', label: 'Cover link (https)', type: 'url', max_length: 2048 },
+  { name: 'cover_url', label: 'Cover image', type: 'image' },
 ];
 
 export function album_initial(album: Album | null): FormValues {

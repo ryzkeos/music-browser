@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { error_message } from '../lib/api';
 import type { FieldDef, FormValues } from '../lib/forms';
 import { ChevronDownIcon } from './icons';
+import { ImageField } from './image_field';
 import { Modal } from './modal';
 
 interface FormModalProps {
@@ -20,9 +21,13 @@ interface FieldProps {
   form_id: string;
   is_first: boolean;
   on_change: (value: string) => void;
+  on_busy_change: (is_busy: boolean) => void;
 }
 
-function Field({ field, value, error, form_id, is_first, on_change }: FieldProps) {
+function Field({ field, value, error, form_id, is_first, on_change, on_busy_change }: FieldProps) {
+  if (field.type === 'image') {
+    return <ImageField label={field.label} value={value} on_change={on_change} on_busy_change={on_busy_change} />;
+  }
   const id = `${form_id}-${field.name}`;
   const error_id = `${id}-error`;
   const shared = {
@@ -91,6 +96,7 @@ export function FormModal({ title, fields, initial, submit_label, on_submit, on_
   const [field_errors, set_field_errors] = useState<Record<string, string>>({});
   const [form_error, set_form_error] = useState<string | null>(null);
   const [is_submitting, set_is_submitting] = useState(false);
+  const [is_uploading, set_is_uploading] = useState(false);
 
   const handle_submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -125,6 +131,7 @@ export function FormModal({ title, fields, initial, submit_label, on_submit, on_
             form_id={form_id}
             is_first={index === 0}
             on_change={(value) => set_values((current) => ({ ...current, [field.name]: value }))}
+            on_busy_change={set_is_uploading}
           />
         ))}
         {form_error && (
@@ -136,7 +143,7 @@ export function FormModal({ title, fields, initial, submit_label, on_submit, on_
           <button type="button" className="button" onClick={on_close}>
             Cancel
           </button>
-          <button type="submit" className="button button_primary" disabled={is_submitting}>
+          <button type="submit" className="button button_primary" disabled={is_submitting || is_uploading}>
             {is_submitting && <span className="spinner" aria-hidden="true" />}
             {is_submitting ? 'Saving…' : submit_label}
           </button>
