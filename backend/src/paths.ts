@@ -8,4 +8,5 @@ try {
 } catch {}
 
 export const data_file = path.resolve(root_dir, process.env.DATA_FILE ?? 'data/db.json');
+export const uploads_dir = path.join(path.dirname(data_file), 'uploads');
 export const frontend_dist = path.resolve(root_dir, process.env.FRONTEND_DIST ?? '../frontend/dist');

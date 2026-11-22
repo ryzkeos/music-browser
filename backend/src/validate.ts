@@ -28,9 +28,12 @@ export function opt_int(body: Body, key: string, min: number, max: number): numb
   return value;
 }
 
+export const upload_path_pattern = /^\/uploads\/[a-f0-9-]{36}\.(png|jpg|webp)$/;
+
 export function opt_url(body: Body, key: string): string {
   const value = opt_text(body, key, 2048);
   if (value === '') return '';
+  if (upload_path_pattern.test(value)) return value;
   let parsed: URL;
   try {
     parsed = new URL(value);

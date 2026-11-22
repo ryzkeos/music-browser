@@ -13,3 +13,4 @@ backend/data/*.tmp
 .DS_Store
 .vscode/
 .idea/
+backend/data/uploads/

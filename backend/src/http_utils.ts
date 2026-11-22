@@ -36,6 +36,20 @@ export async function read_json_body(req: IncomingMessage, max_bytes: number): P
   return parsed as Body;
 }
 
+export async function read_raw_body(req: IncomingMessage, max_bytes: number): Promise<Buffer> {
+  const declared = Number(req.headers['content-length'] ?? 0);
+  if (declared > max_bytes) throw new HttpError(413, 'file is too large');
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buffer = chunk as Buffer;
+    size += buffer.length;
+    if (size > max_bytes) throw new HttpError(413, 'file is too large');
+    chunks.push(buffer);
+  }
+  return Buffer.concat(chunks);
+}
+
 export function send_json(res: ServerResponse, status: number, data: unknown): void {
   const payload = JSON.stringify(data);
   res.writeHead(status, {

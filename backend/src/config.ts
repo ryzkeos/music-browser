@@ -16,6 +16,7 @@ export const config = {
   session_secret,
   session_ttl_ms: 1000 * 60 * 60 * 8,
   max_body_bytes: 512 * 1024,
+  max_upload_bytes: 2 * 1024 * 1024,
   login_max_attempts: 5,
   login_window_ms: 1000 * 60 * 15,
 };

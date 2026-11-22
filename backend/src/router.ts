@@ -6,6 +6,7 @@ export interface Context {
   res: ServerResponse;
   params: Record<string, string>;
   body: Body;
+  raw: Buffer;
   is_admin: boolean;
 }
 
@@ -14,6 +15,7 @@ export type Handler = (ctx: Context) => Promise<void>;
 interface RouteOptions {
   admin?: boolean;
   body?: boolean;
+  raw?: boolean;
 }
 
 export interface Route {
@@ -23,6 +25,7 @@ export interface Route {
   handler: Handler;
   admin: boolean;
   has_body: boolean;
+  raw: boolean;
 }
 
 function escape_regex(value: string): string {
@@ -50,7 +53,8 @@ export class Router {
       keys,
       handler,
       admin: options.admin ?? false,
-      has_body: options.body ?? (method === 'POST' || method === 'PUT'),
+      has_body: !options.raw && (options.body ?? (method === 'POST' || method === 'PUT')),
+      raw: options.raw ?? false,
     });
   }
 
