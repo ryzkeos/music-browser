@@ -1,0 +1,27 @@
+# Shared resources
+
+Things other agents should reuse instead of recreating.
+
+## Backend (`backend/src`)
+
+- `types.ts`: Genre, Artist, Album, Song, Database
+- `http_utils.ts`: HttpError, read_json_body, send_json, send_empty, cookies, security headers
+- `validate.ts`: req_text, opt_text, opt_int, opt_url
+- `lookup.ts`: get_*_or_404 helpers, sort_songs, to_song_summary (strips lyrics)
+- `store.ts`: get_db, save_db (atomic json file)
+- `auth.ts`: signed cookie session, login rate limit
+- `router.ts`: route table; `{ admin: true }` marks write routes
+- `paths.ts`, `config.ts`: env and paths
+
+## Frontend (`frontend/src`)
+
+- `lib/api.ts`: the only place that calls fetch; ApiError, error_message
+- `lib/forms.ts`: field definitions, initial values and payload builders per entity
+- `lib/format.ts`: show, plural, duration helpers (missing values render as an em dash symbol)
+- `context/ui_context.tsx`: use_ui() gives notify (toasts) and confirm (dialog). Never use window.alert or window.confirm
+- `context/auth_context.tsx`: use_auth() gives is_admin, login, logout
+- `components/form_modal.tsx`: floating label form dialog for all add and edit flows
+- `components/modal.tsx`: focus trapped dialog base
+- `components/entity_card.tsx`, `song_row.tsx`, `page_head.tsx`, `breadcrumbs.tsx`, `empty_state.tsx`, `async_view.tsx`, `skeleton.tsx`
+- `hooks/use_async.ts`, `use_busy.ts`, `use_delete.ts`, `use_document_title.ts`
+- `styles/tokens.css`: all colors, spacing and radius tokens, light and dark. Components must use tokens only

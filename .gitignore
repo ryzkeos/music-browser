@@ -1,0 +1,15 @@
+node_modules
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+backend/data/db.json
+backend/data/*.tmp
+*.log
+*.local
+*.tsbuildinfo
+.DS_Store
+.vscode/
+.idea/

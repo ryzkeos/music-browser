@@ -1,0 +1,56 @@
+# Music Browser
+
+A knowledge browser for music: genres, artists, albums, songs and lyrics.
+
+## About
+
+Music Browser is a read-only website for exploring music information. A full screen cover page leads to a stack of pages: genres, then artists, then their albums and songs, then song information, then lyrics. Visitors can only read. An admin logs in to add, edit and delete information.
+
+Stack: React and TypeScript (Vite) on the frontend, Node and TypeScript on the backend with a JSON file store.
+
+## Installation
+
+Requires node 22 or newer.
+
+```
+cd backend
+npm install
+cp .env.example .env
+```
+
+Edit `backend/.env` and set `ADMIN_PASSWORD` and a `SESSION_SECRET` of at least 32 characters.
+
+```
+cd ../frontend
+npm install
+```
+
+## Usage
+
+Run the api, optionally with sample data:
+
+```
+cd backend
+npm run seed
+npm run dev
+```
+
+Run the frontend in a second terminal. It proxies `/api` to port 4000:
+
+```
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173. Use "Admin login" in the header to manage content.
+
+Production: run `npm run build` in `frontend`, then `npm run build` and `npm start` in `backend`. The backend serves the built frontend, so set `NODE_ENV=production` and serve over https.
+
+## Credits
+
+Author: ryzkeos
+Published: November 2026
+
+## Version history
+
+- v0.1: first build with cover page, browsing stack, admin login and content management
