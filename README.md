@@ -54,3 +54,4 @@ Published: November 2026
 ## Version history
 
 - v0.1: first build with cover page, browsing stack, admin login and content management
+- v0.2: search across genres, artists, albums and songs with type and genre filters
