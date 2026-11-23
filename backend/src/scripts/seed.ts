@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { get_db, save_db } from '../store.js';
+import { db, transaction } from '../database.js';
+import { count_rows, insert_album, insert_artist, insert_genre, insert_song } from '../queries.js';
 import type { Song } from '../types.js';
 
 interface SeedSong {
@@ -172,17 +173,11 @@ const seed_data: SeedGenre[] = [
 ];
 
 async function run(): Promise<void> {
-  const db = await get_db();
-  const has_data = db.genres.length + db.artists.length + db.albums.length + db.songs.length > 0;
+  const has_data = count_rows('genres') + count_rows('artists') + count_rows('albums') + count_rows('songs') > 0;
   if (has_data && !process.argv.includes('--force')) {
     console.log('database already has data. use --force to replace it with sample data.');
     return;
   }
-
-  db.genres = [];
-  db.artists = [];
-  db.albums = [];
-  db.songs = [];
 
   const build_song = (seed: SeedSong, artist_id: string, album_id: string | null): Song => ({
     id: randomUUID(),
@@ -198,24 +193,27 @@ async function run(): Promise<void> {
     lyrics: seed.lyrics ?? '',
   });
 
-  for (const seed_genre of seed_data) {
-    const genre_id = randomUUID();
-    db.genres.push({ id: genre_id, name: seed_genre.name, description: seed_genre.description });
-    for (const seed_artist of seed_genre.artists) {
-      const artist_id = randomUUID();
-      db.artists.push({ id: artist_id, genre_id, name: seed_artist.name, bio: seed_artist.bio, image_url: '' });
-      for (const seed_album of seed_artist.albums) {
-        const album_id = randomUUID();
-        db.albums.push({ id: album_id, artist_id, title: seed_album.title, year: seed_album.year, cover_url: '' });
-        for (const seed_song of seed_album.songs) db.songs.push(build_song(seed_song, artist_id, album_id));
+  transaction(() => {
+    db.exec('DELETE FROM genres');
+    for (const seed_genre of seed_data) {
+      const genre_id = randomUUID();
+      insert_genre({ id: genre_id, name: seed_genre.name, description: seed_genre.description });
+      for (const seed_artist of seed_genre.artists) {
+        const artist_id = randomUUID();
+        insert_artist({ id: artist_id, genre_id, name: seed_artist.name, bio: seed_artist.bio, image_url: '' });
+        for (const seed_album of seed_artist.albums) {
+          const album_id = randomUUID();
+          insert_album({ id: album_id, artist_id, title: seed_album.title, year: seed_album.year, cover_url: '' });
+          for (const seed_song of seed_album.songs) insert_song(build_song(seed_song, artist_id, album_id));
+        }
+        for (const seed_song of seed_artist.singles) insert_song(build_song(seed_song, artist_id, null));
       }
-      for (const seed_song of seed_artist.singles) db.songs.push(build_song(seed_song, artist_id, null));
     }
-  }
 
-  await save_db();
+  });
+
   console.log(
-    `seeded ${db.genres.length} genres, ${db.artists.length} artists, ${db.albums.length} albums, ${db.songs.length} songs`,
+    `seeded ${count_rows('genres')} genres, ${count_rows('artists')} artists, ${count_rows('albums')} albums, ${count_rows('songs')} songs`,
   );
 }
 

@@ -6,11 +6,11 @@ A knowledge browser for music: genres, artists, albums, songs and lyrics.
 
 Music Browser is a read-only website for exploring music information. A full screen cover page leads to a stack of pages: genres, then artists, then their albums and songs, then song information, then lyrics. Visitors can only read. An admin logs in to add, edit and delete information.
 
-Stack: React and TypeScript (Vite) on the frontend, Node and TypeScript on the backend with a JSON file store.
+Stack: React and TypeScript (Vite) on the frontend, Node and TypeScript on the backend with a SQLite database.
 
 ## Installation
 
-Requires node 22 or newer.
+Requires node 22.13 or newer. The database uses the built in `node:sqlite` module, which prints an experimental warning on start. That is expected.
 
 ```
 cd backend
@@ -42,7 +42,7 @@ cd frontend
 npm run dev
 ```
 
-Uploaded images are stored in `backend/data/uploads` and are not committed. Back up the `backend/data` folder.
+The database is the file `backend/data/music_browser.sqlite` (set `DATABASE_FILE` to move it) and uploaded images are in `backend/data/uploads`. Neither is committed. Back up the `backend/data` folder. If an old `backend/data/db.json` exists, it is copied into the database on first start and renamed to `db.json.migrated`.
 
 Open http://localhost:5173. Anyone can browse. Visitors can sign up with an email and password to get a user account, which is read-only. Log in with the admin email and password to add, edit and delete content and to manage users from the Users page.
 
@@ -63,3 +63,4 @@ Published: November 2026
 - v0.4: stack navigation with a scrollable trail, back button, level label and slide transitions
 - v0.5: title case interface text, flat full width stack trail, user accounts with email and password, admin Users page
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
+- v0.7: data moved from a JSON file to SQLite, with automatic migration of old data

@@ -7,12 +7,11 @@ import {
 } from '../auth.js';
 import { HttpError, send_json } from '../http_utils.js';
 import type { Router } from '../router.js';
-import { get_db } from '../store.js';
+import { find_user_by_email } from '../queries.js';
 import {
   check_credentials,
   check_password_rules,
   create_user,
-  find_user_by_email,
   normalize_email,
   to_public_user,
 } from '../users.js';
@@ -28,9 +27,8 @@ export function register_auth_routes(router: Router): void {
     register_limiter.record(ip);
     const email = normalize_email(body.email);
     const password = check_password_rules(body.password);
-    const db = await get_db();
-    if (find_user_by_email(db, email)) throw new HttpError(409, 'an account with this email already exists');
-    const created = await create_user(db, email, password, 'user');
+    if (find_user_by_email(email)) throw new HttpError(409, 'an account with this email already exists');
+    const created = await create_user(email, password, 'user');
     res.setHeader('Set-Cookie', session_cookie(create_token(created.id)));
     send_json(res, 201, { user: to_public_user(created) });
   });
@@ -40,8 +38,7 @@ export function register_auth_routes(router: Router): void {
     if (!login_limiter.is_allowed(ip)) throw new HttpError(429, 'too many attempts. try again later.');
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
-    const db = await get_db();
-    const matched = email && password ? await check_credentials(db, email, password) : null;
+    const matched = email && password ? await check_credentials(email, password) : null;
     if (!matched) {
       login_limiter.record(ip);
       throw new HttpError(401, 'invalid email or password');

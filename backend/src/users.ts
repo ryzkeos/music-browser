@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { config } from './config.js';
 import { HttpError } from './http_utils.js';
 import { hash_password, verify_password } from './passwords.js';
-import { get_db, save_db } from './store.js';
-import type { Database, PublicUser, User, UserRole } from './types.js';
+import { find_user_by_email, insert_user, set_user_role } from './queries.js';
+import type { PublicUser, User, UserRole } from './types.js';
 
 const email_pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const min_password_length = 8;
@@ -35,15 +35,7 @@ export function to_public_user(user: User): PublicUser {
   return rest;
 }
 
-export function find_user_by_email(db: Database, email: string): User | undefined {
-  return db.users.find((user) => user.email === email);
-}
-
-export function find_user_by_id(db: Database, id: string): User | undefined {
-  return db.users.find((user) => user.id === id);
-}
-
-export async function create_user(db: Database, email: string, password: string, role: UserRole): Promise<User> {
+export async function create_user(email: string, password: string, role: UserRole): Promise<User> {
   const user: User = {
     id: randomUUID(),
     email,
@@ -51,13 +43,12 @@ export async function create_user(db: Database, email: string, password: string,
     role,
     created_at: new Date().toISOString(),
   };
-  db.users.push(user);
-  await save_db();
+  insert_user(user);
   return user;
 }
 
-export async function check_credentials(db: Database, email: string, password: string): Promise<User | null> {
-  const user = find_user_by_email(db, email);
+export async function check_credentials(email: string, password: string): Promise<User | null> {
+  const user = find_user_by_email(email);
   if (!user) {
     dummy_hash ??= hash_password('not_a_real_password');
     await verify_password(password, await dummy_hash);
@@ -67,16 +58,14 @@ export async function check_credentials(db: Database, email: string, password: s
 }
 
 export async function ensure_admin(): Promise<void> {
-  const db = await get_db();
-  const existing = find_user_by_email(db, config.admin_email);
+  const existing = find_user_by_email(config.admin_email);
   if (!existing) {
-    await create_user(db, config.admin_email, config.admin_password, 'admin');
+    await create_user(config.admin_email, config.admin_password, 'admin');
     console.log(`created admin account for ${config.admin_email}`);
     return;
   }
   if (existing.role !== 'admin') {
-    existing.role = 'admin';
-    await save_db();
+    set_user_role(existing.id, 'admin');
     console.log(`promoted ${config.admin_email} to admin`);
   }
 }

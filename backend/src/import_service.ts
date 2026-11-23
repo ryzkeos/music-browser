@@ -10,8 +10,18 @@ import {
   type MbTag,
   type MbTrack,
 } from './musicbrainz.js';
-import { get_db, save_db } from './store.js';
-import type { Album, Artist, Database, Genre, Song } from './types.js';
+import { transaction } from './database.js';
+import {
+  find_album_for_import,
+  find_artist_by_mbid,
+  find_genre_by_name,
+  get_genre,
+  insert_album,
+  insert_artist,
+  insert_genre,
+  insert_song,
+} from './queries.js';
+import type { Album, Artist, Genre, Song } from './types.js';
 
 export const mbid_pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -112,16 +122,16 @@ function build_bio(artist: MbArtist): string {
   return clip(parts.join(' '), 4000);
 }
 
-function resolve_genre(db: Database, artist: MbArtist, genre_id: string | undefined): { genre: Genre; created: boolean } {
+function resolve_genre(artist: MbArtist, genre_id: string | undefined): { genre: Genre; created: boolean } {
   if (genre_id) {
-    const chosen = db.genres.find((genre) => genre.id === genre_id);
+    const chosen = get_genre(genre_id);
     if (!chosen) throw new HttpError(400, 'genre not found');
     return { genre: chosen, created: false };
   }
   const name = top_names(artist.genres?.length ? artist.genres : artist.tags, 1)[0];
   if (!name) throw new HttpError(422, 'musicbrainz has no genre for this artist. choose a genre and try again.');
   const wanted = clip(title_case(name), 80);
-  const existing = db.genres.find((genre) => genre.name.toLowerCase() === wanted.toLowerCase());
+  const existing = find_genre_by_name(wanted);
   if (existing) return { genre: existing, created: false };
   const genre: Genre = { id: randomUUID(), name: wanted, description: '' };
   return { genre, created: true };
@@ -208,7 +218,7 @@ async function list_albums(artist_mbid: string): Promise<MbReleaseGroup[]> {
     .slice(0, config.import_max_albums);
 }
 
-async function import_album(db: Database, artist: Artist, group: MbReleaseGroup, job: ImportJob): Promise<void> {
+async function import_album(artist: Artist, group: MbReleaseGroup, job: ImportJob): Promise<void> {
   const detail = await mb_get<MbReleaseGroup>(`/release-group/${group.id}`, { inc: 'releases' });
   const chosen = pick_release(detail);
   if (!chosen) throw new Error(`no release found for "${group.title}"`);
@@ -250,14 +260,15 @@ async function import_album(db: Database, artist: Artist, group: MbReleaseGroup,
     }
   }
 
-  db.albums.push(album);
-  db.songs.push(...songs);
-  await save_db();
+  transaction(() => {
+    insert_album(album);
+    for (const song of songs) insert_song(song);
+  });
   job.added_albums += 1;
   job.added_songs += songs.length;
 }
 
-async function run_import(job: ImportJob, db: Database, artist: Artist, mbid: string): Promise<void> {
+async function run_import(job: ImportJob, artist: Artist, mbid: string): Promise<void> {
   try {
     job.step = 'Finding albums';
     const groups = await list_albums(mbid);
@@ -265,14 +276,11 @@ async function run_import(job: ImportJob, db: Database, artist: Artist, mbid: st
     let failures = 0;
     for (const group of groups) {
       job.step = `Importing ${group.title}`;
-      const exists = db.albums.some(
-        (album) => album.artist_id === artist.id && (album.mbid === group.id || album.title.toLowerCase() === group.title.toLowerCase()),
-      );
-      if (exists) {
+      if (find_album_for_import(artist.id, group.id, group.title)) {
         job.skipped_albums += 1;
       } else {
         try {
-          await import_album(db, artist, group, job);
+          await import_album(artist, group, job);
           failures = 0;
         } catch (error) {
           failures += 1;
@@ -294,10 +302,9 @@ async function run_import(job: ImportJob, db: Database, artist: Artist, mbid: st
 
 export async function start_import(mbid: string, genre_id: string | undefined): Promise<ImportJob> {
   const mb_artist = await mb_get<MbArtist>(`/artist/${mbid}`, { inc: 'genres+tags' });
-  const db = await get_db();
-  const { genre, created } = resolve_genre(db, mb_artist, genre_id);
+  const { genre, created } = resolve_genre(mb_artist, genre_id);
 
-  let artist = db.artists.find((item) => item.mbid === mbid);
+  let artist = find_artist_by_mbid(mbid);
   if (!artist) {
     artist = {
       id: randomUUID(),
@@ -307,13 +314,15 @@ export async function start_import(mbid: string, genre_id: string | undefined): 
       image_url: '',
       mbid,
     };
-    if (created) db.genres.push(genre);
-    db.artists.push(artist);
-    await save_db();
+    const new_artist = artist;
+    transaction(() => {
+      if (created) insert_genre(genre);
+      insert_artist(new_artist);
+    });
   }
 
   const job = new_job(artist.name);
   job.artist_id = artist.id;
-  void run_import(job, db, artist, mbid);
+  void run_import(job, artist, mbid);
   return job;
 }

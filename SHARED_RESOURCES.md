@@ -4,11 +4,13 @@ Things other agents should reuse instead of recreating.
 
 ## Backend (`backend/src`)
 
-- `types.ts`: Genre, Artist, Album, Song, Database
+- `types.ts`: Genre, Artist, Album, Song, User, SongSummary
 - `http_utils.ts`: HttpError, read_json_body, send_json, send_empty, cookies, security headers
 - `validate.ts`: req_text, opt_text, opt_int, opt_url
-- `lookup.ts`: get_*_or_404 helpers, sort_songs, to_song_summary (strips lyrics)
-- `store.ts`: get_db, save_db (atomic json file)
+- `lookup.ts`: get_*_or_404 helpers
+- `database.ts`: the only place that opens sqlite. Exports db, transaction(), schema migrations by `PRAGMA user_version`, and the `ulower` function for unicode search. Add schema changes as a new entry in `migrations`, never edit an old one
+- `queries.ts`: every sql statement lives here. Routes call these functions and never write sql
+- `legacy_import.ts`: one time copy of the old `db.json` into sqlite
 - `auth.ts`: signed cookie session, login rate limit
 - `router.ts`: route table; `{ admin: true }` marks write routes
 - `paths.ts`, `config.ts`: env and paths

@@ -49,12 +49,4 @@ export interface User {
 
 export type PublicUser = Omit<User, 'password_hash'>;
 
-export interface Database {
-  genres: Genre[];
-  artists: Artist[];
-  albums: Album[];
-  songs: Song[];
-  users: User[];
-}
-
 export type SongSummary = Omit<Song, 'lyrics'> & { has_lyrics: boolean };

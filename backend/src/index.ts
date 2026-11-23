@@ -17,9 +17,11 @@ import { register_search_routes } from './routes/search_routes.js';
 import { register_user_routes } from './routes/user_routes.js';
 import { Router } from './router.js';
 import { serve_static } from './static_files.js';
-import { get_db } from './store.js';
+import { close_database } from './database.js';
+import { import_legacy_json } from './legacy_import.js';
+import { find_user_by_id } from './queries.js';
 import { serve_upload } from './uploads.js';
-import { ensure_admin, find_user_by_id, to_public_user } from './users.js';
+import { ensure_admin, to_public_user } from './users.js';
 import { register_upload_routes } from './routes/upload_routes.js';
 
 const router = new Router();
@@ -35,7 +37,7 @@ async function handle_api(req: IncomingMessage, res: ServerResponse, pathname: s
   const match = router.find(req.method ?? 'GET', pathname);
   if (!match) throw new HttpError(404, 'not found');
   const user_id = verify_token(parse_cookies(req.headers.cookie)[cookie_name]);
-  const found = user_id ? find_user_by_id(await get_db(), user_id) : undefined;
+  const found = user_id ? find_user_by_id(user_id) : undefined;
   const user = found ? to_public_user(found) : null;
   const is_admin = user?.role === 'admin';
   if (match.route.admin && !is_admin) {
@@ -73,6 +75,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
+import_legacy_json();
 await ensure_admin();
 
 server.listen(config.port, () => {
@@ -80,7 +83,10 @@ server.listen(config.port, () => {
 });
 
 function shutdown(): void {
-  server.close(() => process.exit(0));
+  server.close(() => {
+    close_database();
+    process.exit(0);
+  });
 }
 
 process.on('SIGINT', shutdown);

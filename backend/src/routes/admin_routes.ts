@@ -1,9 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import { HttpError, send_empty, send_json, type Body } from '../http_utils.js';
 import { get_album_or_404, get_artist_or_404, get_genre_or_404, get_song_or_404 } from '../lookup.js';
+import {
+  delete_album,
+  delete_artist,
+  delete_genre,
+  delete_song,
+  find_genre_by_name,
+  get_album,
+  get_artist,
+  get_genre,
+  insert_album,
+  insert_artist,
+  insert_genre,
+  insert_song,
+  set_song_lyrics,
+  update_album,
+  update_artist,
+  update_genre,
+  update_song,
+} from '../queries.js';
 import type { Router } from '../router.js';
-import { get_db, save_db } from '../store.js';
-import type { Album, Artist, Database, Genre, Song } from '../types.js';
+import type { Album, Artist, Genre, Song } from '../types.js';
 import { opt_int, opt_text, opt_url, req_text } from '../validate.js';
 
 const admin = { admin: true };
@@ -15,15 +33,14 @@ function parse_genre_fields(body: Body): Omit<Genre, 'id'> {
   };
 }
 
-function assert_unique_genre_name(db: Database, name: string, own_id?: string): void {
-  const taken = db.genres.some(
-    (genre) => genre.id !== own_id && genre.name.toLowerCase() === name.toLowerCase(),
-  );
-  if (taken) throw new HttpError(409, 'a genre with that name already exists');
+function assert_unique_genre_name(name: string, own_id?: string): void {
+  const existing = find_genre_by_name(name);
+  if (existing && existing.id !== own_id) throw new HttpError(409, 'a genre with that name already exists');
 }
 
-function parse_artist_fields(db: Database, body: Body): Omit<Artist, 'id'> {
-  const genre = get_genre_ref(db, req_text(body, 'genre_id', 64));
+function parse_artist_fields(body: Body): Omit<Artist, 'id'> {
+  const genre = get_genre(req_text(body, 'genre_id', 64));
+  if (!genre) throw new HttpError(400, 'genre not found');
   return {
     genre_id: genre.id,
     name: req_text(body, 'name', 120),
@@ -32,14 +49,8 @@ function parse_artist_fields(db: Database, body: Body): Omit<Artist, 'id'> {
   };
 }
 
-function get_genre_ref(db: Database, id: string): Genre {
-  const genre = db.genres.find((item) => item.id === id);
-  if (!genre) throw new HttpError(400, 'genre not found');
-  return genre;
-}
-
-function get_artist_ref(db: Database, id: string): Artist {
-  const artist = db.artists.find((item) => item.id === id);
+function get_artist_ref(id: string): Artist {
+  const artist = get_artist(id);
   if (!artist) throw new HttpError(400, 'artist not found');
   return artist;
 }
@@ -52,11 +63,11 @@ function parse_album_fields(body: Body): Omit<Album, 'id' | 'artist_id'> {
   };
 }
 
-function parse_song_fields(db: Database, body: Body, artist_id: string): Omit<Song, 'id' | 'artist_id' | 'lyrics'> {
+function parse_song_fields(body: Body, artist_id: string): Omit<Song, 'id' | 'artist_id' | 'lyrics' | 'mbid'> {
   const album_ref = opt_text(body, 'album_id', 64);
   let album_id: string | null = null;
   if (album_ref) {
-    const album = db.albums.find((item) => item.id === album_ref);
+    const album = get_album(album_ref);
     if (!album || album.artist_id !== artist_id) {
       throw new HttpError(400, 'album does not belong to this artist');
     }
@@ -79,12 +90,10 @@ export function register_admin_routes(router: Router): void {
     'POST',
     '/api/genres',
     async ({ res, body }) => {
-      const db = await get_db();
       const fields = parse_genre_fields(body);
-      assert_unique_genre_name(db, fields.name);
+      assert_unique_genre_name(fields.name);
       const genre: Genre = { id: randomUUID(), ...fields };
-      db.genres.push(genre);
-      await save_db();
+      insert_genre(genre);
       send_json(res, 201, genre);
     },
     admin,
@@ -94,13 +103,11 @@ export function register_admin_routes(router: Router): void {
     'PUT',
     '/api/genres/:id',
     async ({ res, params, body }) => {
-      const db = await get_db();
-      const genre = get_genre_or_404(db, params.id!);
+      const genre = get_genre_or_404(params.id!);
       const fields = parse_genre_fields(body);
-      assert_unique_genre_name(db, fields.name, genre.id);
-      Object.assign(genre, fields);
-      await save_db();
-      send_json(res, 200, genre);
+      assert_unique_genre_name(fields.name, genre.id);
+      update_genre(genre.id, fields.name, fields.description);
+      send_json(res, 200, { ...genre, ...fields });
     },
     admin,
   );
@@ -109,14 +116,7 @@ export function register_admin_routes(router: Router): void {
     'DELETE',
     '/api/genres/:id',
     async ({ res, params }) => {
-      const db = await get_db();
-      const genre = get_genre_or_404(db, params.id!);
-      const artist_ids = new Set(db.artists.filter((artist) => artist.genre_id === genre.id).map((artist) => artist.id));
-      db.songs = db.songs.filter((song) => !artist_ids.has(song.artist_id));
-      db.albums = db.albums.filter((album) => !artist_ids.has(album.artist_id));
-      db.artists = db.artists.filter((artist) => !artist_ids.has(artist.id));
-      db.genres = db.genres.filter((item) => item.id !== genre.id);
-      await save_db();
+      delete_genre(get_genre_or_404(params.id!).id);
       send_empty(res);
     },
     admin,
@@ -126,10 +126,8 @@ export function register_admin_routes(router: Router): void {
     'POST',
     '/api/artists',
     async ({ res, body }) => {
-      const db = await get_db();
-      const artist: Artist = { id: randomUUID(), ...parse_artist_fields(db, body) };
-      db.artists.push(artist);
-      await save_db();
+      const artist: Artist = { id: randomUUID(), ...parse_artist_fields(body) };
+      insert_artist(artist);
       send_json(res, 201, artist);
     },
     admin,
@@ -139,11 +137,10 @@ export function register_admin_routes(router: Router): void {
     'PUT',
     '/api/artists/:id',
     async ({ res, params, body }) => {
-      const db = await get_db();
-      const artist = get_artist_or_404(db, params.id!);
-      Object.assign(artist, parse_artist_fields(db, body));
-      await save_db();
-      send_json(res, 200, artist);
+      const artist = get_artist_or_404(params.id!);
+      const fields = parse_artist_fields(body);
+      update_artist(artist.id, fields);
+      send_json(res, 200, { ...artist, ...fields });
     },
     admin,
   );
@@ -152,12 +149,7 @@ export function register_admin_routes(router: Router): void {
     'DELETE',
     '/api/artists/:id',
     async ({ res, params }) => {
-      const db = await get_db();
-      const artist = get_artist_or_404(db, params.id!);
-      db.songs = db.songs.filter((song) => song.artist_id !== artist.id);
-      db.albums = db.albums.filter((album) => album.artist_id !== artist.id);
-      db.artists = db.artists.filter((item) => item.id !== artist.id);
-      await save_db();
+      delete_artist(get_artist_or_404(params.id!).id);
       send_empty(res);
     },
     admin,
@@ -167,11 +159,9 @@ export function register_admin_routes(router: Router): void {
     'POST',
     '/api/albums',
     async ({ res, body }) => {
-      const db = await get_db();
-      const artist = get_artist_ref(db, req_text(body, 'artist_id', 64));
+      const artist = get_artist_ref(req_text(body, 'artist_id', 64));
       const album: Album = { id: randomUUID(), artist_id: artist.id, ...parse_album_fields(body) };
-      db.albums.push(album);
-      await save_db();
+      insert_album(album);
       send_json(res, 201, album);
     },
     admin,
@@ -181,11 +171,10 @@ export function register_admin_routes(router: Router): void {
     'PUT',
     '/api/albums/:id',
     async ({ res, params, body }) => {
-      const db = await get_db();
-      const album = get_album_or_404(db, params.id!);
-      Object.assign(album, parse_album_fields(body));
-      await save_db();
-      send_json(res, 200, album);
+      const album = get_album_or_404(params.id!);
+      const fields = parse_album_fields(body);
+      update_album(album.id, fields);
+      send_json(res, 200, { ...album, ...fields });
     },
     admin,
   );
@@ -194,13 +183,7 @@ export function register_admin_routes(router: Router): void {
     'DELETE',
     '/api/albums/:id',
     async ({ res, params }) => {
-      const db = await get_db();
-      const album = get_album_or_404(db, params.id!);
-      for (const song of db.songs) {
-        if (song.album_id === album.id) song.album_id = null;
-      }
-      db.albums = db.albums.filter((item) => item.id !== album.id);
-      await save_db();
+      delete_album(get_album_or_404(params.id!).id);
       send_empty(res);
     },
     admin,
@@ -210,16 +193,9 @@ export function register_admin_routes(router: Router): void {
     'POST',
     '/api/songs',
     async ({ res, body }) => {
-      const db = await get_db();
-      const artist = get_artist_ref(db, req_text(body, 'artist_id', 64));
-      const song: Song = {
-        id: randomUUID(),
-        artist_id: artist.id,
-        lyrics: '',
-        ...parse_song_fields(db, body, artist.id),
-      };
-      db.songs.push(song);
-      await save_db();
+      const artist = get_artist_ref(req_text(body, 'artist_id', 64));
+      const song: Song = { id: randomUUID(), artist_id: artist.id, lyrics: '', ...parse_song_fields(body, artist.id) };
+      insert_song(song);
       send_json(res, 201, { id: song.id });
     },
     admin,
@@ -229,10 +205,8 @@ export function register_admin_routes(router: Router): void {
     'PUT',
     '/api/songs/:id',
     async ({ res, params, body }) => {
-      const db = await get_db();
-      const song = get_song_or_404(db, params.id!);
-      Object.assign(song, parse_song_fields(db, body, song.artist_id));
-      await save_db();
+      const song = get_song_or_404(params.id!);
+      update_song(song.id, parse_song_fields(body, song.artist_id));
       send_json(res, 200, { id: song.id });
     },
     admin,
@@ -242,10 +216,8 @@ export function register_admin_routes(router: Router): void {
     'PUT',
     '/api/songs/:id/lyrics',
     async ({ res, params, body }) => {
-      const db = await get_db();
-      const song = get_song_or_404(db, params.id!);
-      song.lyrics = opt_text(body, 'lyrics', 20000);
-      await save_db();
+      const song = get_song_or_404(params.id!);
+      set_song_lyrics(song.id, opt_text(body, 'lyrics', 20000));
       send_json(res, 200, { id: song.id });
     },
     admin,
@@ -255,10 +227,7 @@ export function register_admin_routes(router: Router): void {
     'DELETE',
     '/api/songs/:id',
     async ({ res, params }) => {
-      const db = await get_db();
-      const song = get_song_or_404(db, params.id!);
-      db.songs = db.songs.filter((item) => item.id !== song.id);
-      await save_db();
+      delete_song(get_song_or_404(params.id!).id);
       send_empty(res);
     },
     admin,
