@@ -65,6 +65,11 @@ export interface SongDetail {
   artist_albums: Album[];
 }
 
+export type LyricsImportResult =
+  | { status: 'found'; lyrics: string; truncated: boolean }
+  | { status: 'instrumental' }
+  | { status: 'not_found' };
+
 export interface LyricsDetail {
   song: SongSummary;
   artist: Artist;

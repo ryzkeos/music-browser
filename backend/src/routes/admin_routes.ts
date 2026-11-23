@@ -20,6 +20,7 @@ import {
   update_genre,
   update_song,
 } from '../queries.js';
+import { find_lyrics } from '../lrclib.js';
 import type { Router } from '../router.js';
 import type { Album, Artist, Genre, Song } from '../types.js';
 import { opt_int, opt_text, opt_url, req_text } from '../validate.js';
@@ -221,6 +222,24 @@ export function register_admin_routes(router: Router): void {
       send_json(res, 200, { id: song.id });
     },
     admin,
+  );
+
+  router.add(
+    'POST',
+    '/api/songs/:id/lyrics/import',
+    async ({ res, params }) => {
+      const song = get_song_or_404(params.id!);
+      const artist = get_artist_or_404(song.artist_id);
+      const album = song.album_id ? get_album_or_404(song.album_id) : null;
+      const result = await find_lyrics({
+        title: song.title,
+        artist: artist.name,
+        album: album?.title ?? '',
+        duration_seconds: song.duration_seconds,
+      });
+      send_json(res, 200, result);
+    },
+    { admin: true, body: false },
   );
 
   router.add(

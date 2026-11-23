@@ -46,7 +46,9 @@ The database is the file `backend/data/music_browser.sqlite` (set `DATABASE_FILE
 
 Open http://localhost:5173. Anyone can browse. Visitors can sign up with an email and password to get a user account, which is read-only. Log in with the admin email and password to add, edit and delete content and to manage users from the Users page.
 
-Importing: log in as admin, open Import, search an artist and import. It adds the genre, albums, songs, credits and cover links from MusicBrainz, about one request per second, so large artists take a minute or more. Lyrics are never imported; add them by hand. Data is from MusicBrainz and cover images from the Cover Art Archive.
+Importing: log in as admin, open Import, search an artist and import. It adds the genre, albums, songs, credits and cover links from MusicBrainz, about one request per second, so large artists take a minute or more. Data is from MusicBrainz and cover images from the Cover Art Archive.
+
+Lyrics: on a song's lyrics page, admins can press Import Lyrics. It looks the song up on LRCLIB (lrclib.net) by title, artist, album and length and opens the result in the editor for review. Nothing is saved until you press Save Lyrics. Most lyrics are copyrighted, so only keep ones you have the right to show. LRCLIB is not asked for more than about one request per second.
 
 Production: run `npm run build` in `frontend`, then `npm run build` and `npm start` in `backend`. The backend serves the built frontend, so set `NODE_ENV=production` and serve over https.
 
@@ -64,3 +66,4 @@ Published: November 2026
 - v0.5: title case interface text, flat full width stack trail, user accounts with email and password, admin Users page
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
+- v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB

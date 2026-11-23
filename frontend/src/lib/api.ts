@@ -7,6 +7,7 @@ import type {
   GenreListItem,
   ImportJob,
   LyricsDetail,
+  LyricsImportResult,
   SearchResults,
   SearchType,
   SongDetail,
@@ -111,6 +112,7 @@ export const api = {
     id
       ? request<{ id: string }>('PUT', `/${resource}/${encode(id)}`, payload)
       : request<{ id: string }>('POST', `/${resource}`, payload),
+  import_lyrics: (id: string) => request<LyricsImportResult>('POST', `/songs/${encode(id)}/lyrics/import`),
   save_lyrics: (id: string, lyrics: string) => request<{ id: string }>('PUT', `/songs/${encode(id)}/lyrics`, { lyrics }),
   remove: (resource: Resource, id: string) => request<void>('DELETE', `/${resource}/${encode(id)}`),
 };
