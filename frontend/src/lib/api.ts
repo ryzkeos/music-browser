@@ -1,5 +1,6 @@
 import type {
   AlbumDetail,
+  AppUser,
   ArtistDetail,
   GenreDetail,
   GenreListItem,
@@ -7,9 +8,10 @@ import type {
   SearchResults,
   SearchType,
   SongDetail,
+  UserRole,
 } from './types';
 
-export type Resource = 'genres' | 'artists' | 'albums' | 'songs';
+export type Resource = 'genres' | 'artists' | 'albums' | 'songs' | 'users';
 export type Payload = Record<string, unknown>;
 
 export class ApiError extends Error {
@@ -58,7 +60,7 @@ async function request<T>(method: string, path: string, body?: unknown, file?: F
   }
 
   if (!response.ok) {
-    if (response.status === 401 && path !== '/auth/login') on_unauthorized?.();
+    if (response.status === 401 && path !== '/auth/login' && path !== '/auth/register') on_unauthorized?.();
     const message =
       typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
         ? payload.error
@@ -74,9 +76,14 @@ function encode(id: string): string {
 }
 
 export const api = {
-  get_session: () => request<{ is_admin: boolean }>('GET', '/auth/me'),
-  login: (password: string) => request<{ is_admin: boolean }>('POST', '/auth/login', { password }),
-  logout: () => request<{ is_admin: boolean }>('POST', '/auth/logout'),
+  get_session: () => request<{ user: AppUser | null }>('GET', '/auth/me'),
+  login: (email: string, password: string) => request<{ user: AppUser }>('POST', '/auth/login', { email, password }),
+  register: (email: string, password: string) =>
+    request<{ user: AppUser }>('POST', '/auth/register', { email, password }),
+  logout: () => request<{ user: null }>('POST', '/auth/logout'),
+
+  list_users: () => request<AppUser[]>('GET', '/users'),
+  set_user_role: (id: string, role: UserRole) => request<AppUser>('PUT', `/users/${encode(id)}/role`, { role }),
 
   list_genres: () => request<GenreListItem[]>('GET', '/genres'),
   get_genre: (id: string) => request<GenreDetail>('GET', `/genres/${encode(id)}`),

@@ -12,6 +12,10 @@ Things other agents should reuse instead of recreating.
 - `auth.ts`: signed cookie session, login rate limit
 - `router.ts`: route table; `{ admin: true }` marks write routes
 - `paths.ts`, `config.ts`: env and paths
+- `passwords.ts`: hash_password, verify_password (scrypt). Never store or log plain passwords
+- `users.ts`: normalize_email, check_password_rules, create_user, check_credentials, ensure_admin, to_public_user (strips the hash)
+- `rate_limit.ts`: create_rate_limiter, used by login and sign up in `auth.ts`
+- `routes/user_routes.ts`: admin only list, role change and delete for users
 - `uploads.ts`: detect_image (magic byte check), save_upload, serve_upload. Svg is never allowed
 - `routes/search_routes.ts`: GET /api/search with q, type and genre_id
 
@@ -23,8 +27,11 @@ Things other agents should reuse instead of recreating.
 - `context/ui_context.tsx`: use_ui() gives notify (toasts) and confirm (dialog). Never use window.alert or window.confirm
 - `context/auth_context.tsx`: use_auth() gives is_admin, login, logout
 - `components/form_modal.tsx`: floating label form dialog for all add and edit flows
+- `components/auth_field.tsx`: floating label email and password field with show and hide toggle
+- `pages/auth_page.tsx` (log in and sign up), `pages/users_page.tsx` (admin only table)
+- `context/auth_context.tsx` now exposes user, is_admin, login, register, logout
 - `components/image_field.tsx`: file upload field used by form_modal for field type `image`
-- `components/stack_trail.tsx`: StackTrail takes `levels` ({ label, to? }, last one is current). Use it on every browse page. Max depth is 5
+- `components/stack_trail.tsx`: flat full width row, no background. StackTrail takes `levels` ({ label, to? }, last one is current). Use it on every browse page. Max depth is 5
 - `components/browse_layout.tsx`: stack_depth() maps routes to levels and picks the slide direction
 - `components/search_box.tsx`, `pages/search_page.tsx`
 - `components/modal.tsx`: focus trapped dialog base

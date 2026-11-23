@@ -18,7 +18,7 @@ npm install
 cp .env.example .env
 ```
 
-Edit `backend/.env` and set `ADMIN_PASSWORD` and a `SESSION_SECRET` of at least 32 characters.
+Edit `backend/.env` and set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 8 characters) and a `SESSION_SECRET` of at least 32 characters. The admin account is created from these on first start.
 
 ```
 cd ../frontend
@@ -44,7 +44,7 @@ npm run dev
 
 Uploaded images are stored in `backend/data/uploads` and are not committed. Back up the `backend/data` folder.
 
-Open http://localhost:5173. Use "Admin login" in the header to manage content.
+Open http://localhost:5173. Anyone can browse. Visitors can sign up with an email and password to get a user account, which is read-only. Log in with the admin email and password to add, edit and delete content and to manage users from the Users page.
 
 Production: run `npm run build` in `frontend`, then `npm run build` and `npm start` in `backend`. The backend serves the built frontend, so set `NODE_ENV=production` and serve over https.
 
@@ -59,3 +59,4 @@ Published: November 2026
 - v0.2: search across genres, artists, albums and songs with a type filter
 - v0.3: admin image upload for artist photos and album covers (png, jpg, webp, up to 2 MB)
 - v0.4: stack navigation with a scrollable trail, back button, level label and slide transitions
+- v0.5: title case interface text, flat full width stack trail, user accounts with email and password, admin Users page

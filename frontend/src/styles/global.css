@@ -1157,3 +1157,130 @@ a.stack_chip:hover {
 .page_enter_back {
   animation: enter_back 0.24s ease-out;
 }
+
+.auth_tabs {
+  display: flex;
+  gap: var(--space_1);
+  margin-bottom: var(--space_5);
+  padding: var(--space_1);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.auth_tab {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  color: var(--text_muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.auth_tab:hover {
+  color: var(--text);
+}
+
+.auth_tab_active {
+  background: var(--accent);
+  color: var(--accent_text);
+}
+
+.auth_tab_active:hover {
+  color: var(--accent_text);
+}
+
+.auth_switch {
+  margin-top: var(--space_4);
+  color: var(--text_muted);
+  text-align: center;
+  font-size: var(--text_sm);
+}
+
+.field_hint {
+  margin-top: var(--space_2);
+  color: var(--text_muted);
+  font-size: var(--text_sm);
+}
+
+.header_email {
+  max-width: 10rem;
+  overflow: hidden;
+  color: var(--text_muted);
+  font-size: var(--text_sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header_actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.badge_small {
+  margin-left: var(--space_2);
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+}
+
+.table_wrap {
+  max-width: 100%;
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius_md);
+  background: var(--bg_surface);
+}
+
+.data_table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.data_table th,
+.data_table td {
+  padding: var(--space_3) var(--space_4);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data_table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg_raised);
+  color: var(--text_muted);
+  font-size: var(--text_sm);
+  font-weight: 700;
+}
+
+.data_table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cell_truncate {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table_actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space_2);
+}
+
+@media (max-width: 40rem) {
+  .header_email {
+    display: none;
+  }
+
+  .header_actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}

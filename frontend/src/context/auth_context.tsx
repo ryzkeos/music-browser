@@ -1,17 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, set_unauthorized_handler } from '../lib/api';
+import type { AppUser } from '../lib/types';
 
 interface AuthState {
+  user: AppUser | null;
   is_admin: boolean;
   is_ready: boolean;
-  login: (password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [is_admin, set_is_admin] = useState(false);
+  const [user, set_user] = useState<AppUser | null>(null);
   const [is_ready, set_is_ready] = useState(false);
 
   useEffect(() => {
@@ -19,32 +22,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api
       .get_session()
       .then((session) => {
-        if (is_current) set_is_admin(session.is_admin);
+        if (is_current) set_user(session.user);
       })
       .catch(() => {
-        if (is_current) set_is_admin(false);
+        if (is_current) set_user(null);
       })
       .finally(() => {
         if (is_current) set_is_ready(true);
       });
-    set_unauthorized_handler(() => set_is_admin(false));
+    set_unauthorized_handler(() => set_user(null));
     return () => {
       is_current = false;
       set_unauthorized_handler(null);
     };
   }, []);
 
-  const login = useCallback(async (password: string) => {
-    const session = await api.login(password);
-    set_is_admin(session.is_admin);
+  const login = useCallback(async (email: string, password: string) => {
+    const session = await api.login(email, password);
+    set_user(session.user);
+  }, []);
+
+  const register = useCallback(async (email: string, password: string) => {
+    const session = await api.register(email, password);
+    set_user(session.user);
   }, []);
 
   const logout = useCallback(async () => {
     await api.logout();
-    set_is_admin(false);
+    set_user(null);
   }, []);
 
-  const value = useMemo(() => ({ is_admin, is_ready, login, logout }), [is_admin, is_ready, login, logout]);
+  const value = useMemo(
+    () => ({ user, is_admin: user?.role === 'admin', is_ready, login, register, logout }),
+    [user, is_ready, login, register, logout],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

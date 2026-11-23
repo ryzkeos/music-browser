@@ -30,3 +30,9 @@ export function parse_whole_number(text: string, label: string): number | null {
   if (!/^\d{1,4}$/.test(value)) throw new Error(`${label} must be a whole number`);
   return Number(value);
 }
+
+export function format_date(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return EMPTY_VALUE;
+  return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+}

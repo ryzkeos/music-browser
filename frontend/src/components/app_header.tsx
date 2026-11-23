@@ -7,7 +7,7 @@ import { LogoutIcon } from './icons';
 import { SearchBox } from './search_box';
 
 export function AppHeader() {
-  const { is_admin, is_ready, logout } = use_auth();
+  const { user, is_admin, is_ready, logout } = use_auth();
   const { notify } = use_ui();
   const { run, is_busy } = use_busy();
 
@@ -29,19 +29,32 @@ export function AppHeader() {
         </Link>
         <SearchBox />
         <div className="header_actions">
-          {is_admin && (
+          {user && (
             <>
-              <span className="badge">Admin</span>
+              <span className="header_email" title={user.email}>
+                {user.email}
+              </span>
+              <span className="badge">{is_admin ? 'Admin' : 'User'}</span>
+              {is_admin && (
+                <Link to="/users" className="button">
+                  Users
+                </Link>
+              )}
               <button type="button" className="button" onClick={handle_logout} disabled={is_busy}>
                 <LogoutIcon />
                 {is_busy ? 'Logging Out…' : 'Log Out'}
               </button>
             </>
           )}
-          {!is_admin && is_ready && (
-            <Link to="/admin" className="button">
-              Admin Login
-            </Link>
+          {!user && is_ready && (
+            <>
+              <Link to="/login" className="button">
+                Log In
+              </Link>
+              <Link to="/signup" className="button button_primary">
+                Sign Up
+              </Link>
+            </>
           )}
         </div>
       </div>
