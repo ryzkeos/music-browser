@@ -34,11 +34,24 @@ export interface Song {
   lyrics: string;
 }
 
+export type UserRole = 'admin' | 'user';
+
+export interface User {
+  id: string;
+  email: string;
+  password_hash: string;
+  role: UserRole;
+  created_at: string;
+}
+
+export type PublicUser = Omit<User, 'password_hash'>;
+
 export interface Database {
   genres: Genre[];
   artists: Artist[];
   albums: Album[];
   songs: Song[];
+  users: User[];
 }
 
 export type SongSummary = Omit<Song, 'lyrics'> & { has_lyrics: boolean };

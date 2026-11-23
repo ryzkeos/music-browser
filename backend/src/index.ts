@@ -13,9 +13,12 @@ import { register_admin_routes } from './routes/admin_routes.js';
 import { register_auth_routes } from './routes/auth_routes.js';
 import { register_public_routes } from './routes/public_routes.js';
 import { register_search_routes } from './routes/search_routes.js';
+import { register_user_routes } from './routes/user_routes.js';
 import { Router } from './router.js';
 import { serve_static } from './static_files.js';
+import { get_db } from './store.js';
 import { serve_upload } from './uploads.js';
+import { ensure_admin, find_user_by_id, to_public_user } from './users.js';
 import { register_upload_routes } from './routes/upload_routes.js';
 
 const router = new Router();
@@ -24,15 +27,21 @@ register_public_routes(router);
 register_search_routes(router);
 register_admin_routes(router);
 register_upload_routes(router);
+register_user_routes(router);
 
 async function handle_api(req: IncomingMessage, res: ServerResponse, pathname: string): Promise<void> {
   const match = router.find(req.method ?? 'GET', pathname);
   if (!match) throw new HttpError(404, 'not found');
-  const is_admin = verify_token(parse_cookies(req.headers.cookie)[cookie_name]);
-  if (match.route.admin && !is_admin) throw new HttpError(401, 'admin login required');
+  const user_id = verify_token(parse_cookies(req.headers.cookie)[cookie_name]);
+  const found = user_id ? find_user_by_id(await get_db(), user_id) : undefined;
+  const user = found ? to_public_user(found) : null;
+  const is_admin = user?.role === 'admin';
+  if (match.route.admin && !is_admin) {
+    throw user ? new HttpError(403, 'admin access required') : new HttpError(401, 'log in as an admin first');
+  }
   const body = match.route.has_body ? await read_json_body(req, config.max_body_bytes) : {};
   const raw = match.route.raw ? await read_raw_body(req, config.max_upload_bytes) : Buffer.alloc(0);
-  await match.route.handler({ req, res, params: match.params, body, raw, is_admin });
+  await match.route.handler({ req, res, params: match.params, body, raw, user, is_admin });
 }
 
 const server = createServer(async (req, res) => {
@@ -61,6 +70,8 @@ const server = createServer(async (req, res) => {
     send_json(res, 500, { error: 'something went wrong. please try again.' });
   }
 });
+
+await ensure_admin();
 
 server.listen(config.port, () => {
   console.log(`music browser api listening on port ${config.port}`);

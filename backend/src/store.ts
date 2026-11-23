@@ -7,13 +7,14 @@ let cache: Database | null = null;
 let write_chain: Promise<void> = Promise.resolve();
 
 function empty_db(): Database {
-  return { genres: [], artists: [], albums: [], songs: [] };
+  return { genres: [], artists: [], albums: [], songs: [], users: [] };
 }
 
 export async function get_db(): Promise<Database> {
   if (cache) return cache;
   try {
-    cache = JSON.parse(await readFile(data_file, 'utf8')) as Database;
+    const parsed = JSON.parse(await readFile(data_file, 'utf8')) as Partial<Database>;
+    cache = { ...empty_db(), ...parsed };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     cache = empty_db();

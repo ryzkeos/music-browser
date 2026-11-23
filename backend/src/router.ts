@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { HttpError, type Body } from './http_utils.js';
+import type { PublicUser } from './types.js';
 
 export interface Context {
   req: IncomingMessage;
@@ -7,6 +8,7 @@ export interface Context {
   params: Record<string, string>;
   body: Body;
   raw: Buffer;
+  user: PublicUser | null;
   is_admin: boolean;
 }
 
