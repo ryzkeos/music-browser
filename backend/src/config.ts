@@ -22,6 +22,11 @@ export const config = {
   max_upload_bytes: 2 * 1024 * 1024,
   login_max_attempts: 5,
   login_window_ms: 1000 * 60 * 15,
+  musicbrainz_contact: (process.env.MUSICBRAINZ_CONTACT ?? '').trim(),
+  musicbrainz_base_url: process.env.MUSICBRAINZ_BASE_URL ?? 'https://musicbrainz.org/ws/2',
+  musicbrainz_min_gap_ms: Number(process.env.MUSICBRAINZ_MIN_GAP_MS ?? 1100),
+  cover_art_base_url: process.env.COVER_ART_BASE_URL ?? 'https://coverartarchive.org',
+  import_max_albums: Number(process.env.IMPORT_MAX_ALBUMS ?? 30),
   register_max_attempts: 10,
   register_window_ms: 1000 * 60 * 60,
 };

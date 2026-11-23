@@ -10,6 +10,7 @@ export interface Artist {
   name: string;
   bio: string;
   image_url: string;
+  mbid?: string;
 }
 
 export interface Album {
@@ -18,6 +19,7 @@ export interface Album {
   title: string;
   year: number | null;
   cover_url: string;
+  mbid?: string;
 }
 
 export interface Song {
@@ -32,6 +34,7 @@ export interface Song {
   producers: string;
   description: string;
   lyrics: string;
+  mbid?: string;
 }
 
 export type UserRole = 'admin' | 'user';
