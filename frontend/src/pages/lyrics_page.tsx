@@ -20,7 +20,7 @@ export function LyricsPage() {
   const { notify } = use_ui();
   const state = use_async(() => api.get_lyrics(song_id), [song_id]);
   const [is_editing, set_is_editing] = useState(false);
-  use_document_title(state.data ? `${state.data.song.title} lyrics` : null);
+  use_document_title(state.data ? `${state.data.song.title} Lyrics` : null);
 
   return (
     <AsyncView state={state} skeleton={<DetailSkeleton />}>
@@ -28,7 +28,7 @@ export function LyricsPage() {
         const actions = is_admin ? (
           <button type="button" className="button button_primary" onClick={() => set_is_editing(true)}>
             <EditIcon />
-            {lyrics ? 'Edit lyrics' : 'Add lyrics'}
+            {lyrics ? 'Edit Lyrics' : 'Add Lyrics'}
           </button>
         ) : undefined;
 
@@ -48,11 +48,11 @@ export function LyricsPage() {
               <div className="lyrics_text">{lyrics}</div>
             ) : (
               <EmptyState
-                title="No lyrics yet"
+                title="No Lyrics Yet"
                 message={is_admin ? 'Add the lyrics for this song.' : 'Lyrics have not been added for this song.'}
                 action={
                   <Link to={`/songs/${song.id}`} className="button">
-                    Back to song information
+                    Back to Song Information
                   </Link>
                 }
               />
@@ -60,19 +60,19 @@ export function LyricsPage() {
             {lyrics && (
               <div className="page_actions">
                 <Link to={`/songs/${song.id}`} className="button">
-                  Back to song information
+                  Back to Song Information
                 </Link>
               </div>
             )}
             {is_editing && (
               <FormModal
-                title="Edit lyrics"
+                title="Edit Lyrics"
                 fields={lyrics_fields}
                 initial={{ lyrics }}
-                submit_label="Save lyrics"
+                submit_label="Save Lyrics"
                 on_submit={async (values) => {
                   await api.save_lyrics(song.id, values.lyrics ?? '');
-                  notify('Lyrics saved', 'success');
+                  notify('Lyrics Saved', 'success');
                   state.reload();
                 }}
                 on_close={() => set_is_editing(false)}

@@ -22,7 +22,7 @@ export interface FieldDef {
 export type FormValues = Record<string, string>;
 
 export const genre_fields: FieldDef[] = [
-  { name: 'name', label: 'Genre name', type: 'text', required: true, max_length: 80 },
+  { name: 'name', label: 'Genre Name', type: 'text', required: true, max_length: 80 },
   { name: 'description', label: 'Description', type: 'textarea', max_length: 1000, rows: 4 },
 ];
 
@@ -35,7 +35,7 @@ export function genre_payload(values: FormValues): Payload {
 }
 
 export const artist_fields: FieldDef[] = [
-  { name: 'name', label: 'Artist name', type: 'text', required: true, max_length: 120 },
+  { name: 'name', label: 'Artist Name', type: 'text', required: true, max_length: 120 },
   { name: 'bio', label: 'Bio', type: 'textarea', max_length: 4000, rows: 5 },
   { name: 'image_url', label: 'Image', type: 'image' },
 ];
@@ -49,9 +49,9 @@ export function artist_payload(values: FormValues, genre_id: string): Payload {
 }
 
 export const album_fields: FieldDef[] = [
-  { name: 'title', label: 'Album title', type: 'text', required: true, max_length: 160 },
+  { name: 'title', label: 'Album Title', type: 'text', required: true, max_length: 160 },
   { name: 'year', label: 'Year', type: 'number', max_length: 4 },
-  { name: 'cover_url', label: 'Cover image', type: 'image' },
+  { name: 'cover_url', label: 'Cover Image', type: 'image' },
 ];
 
 export function album_initial(album: Album | null): FormValues {
@@ -69,18 +69,18 @@ export function album_payload(values: FormValues, artist_id: string): Payload {
 
 export function song_fields(albums: Album[] | null): FieldDef[] {
   const fields: FieldDef[] = [
-    { name: 'title', label: 'Song title', type: 'text', required: true, max_length: 160 },
+    { name: 'title', label: 'Song Title', type: 'text', required: true, max_length: 160 },
   ];
   if (albums) {
     fields.push({
       name: 'album_id',
       label: 'Album',
       type: 'select',
-      options: [{ value: '', label: 'No album (single)' }, ...albums.map((album) => ({ value: album.id, label: album.title }))],
+      options: [{ value: '', label: 'No Album (Single)' }, ...albums.map((album) => ({ value: album.id, label: album.title }))],
     });
   }
   fields.push(
-    { name: 'track_number', label: 'Track number', type: 'number', max_length: 3 },
+    { name: 'track_number', label: 'Track Number', type: 'number', max_length: 3 },
     { name: 'duration', label: 'Duration (m:ss)', type: 'text', max_length: 7 },
     { name: 'year', label: 'Year', type: 'number', max_length: 4 },
     { name: 'writers', label: 'Writers', type: 'text', max_length: 300 },

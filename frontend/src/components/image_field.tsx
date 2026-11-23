@@ -73,7 +73,7 @@ export function ImageField({ label, value, on_change, on_busy_change }: ImageFie
           />
           <label htmlFor={id} className={`button${is_uploading ? ' button_disabled' : ''}`}>
             {is_uploading && <span className="spinner" aria-hidden="true" />}
-            {is_uploading ? 'Uploading…' : value ? 'Replace image' : 'Choose image'}
+            {is_uploading ? 'Uploading…' : value ? 'Replace Image' : 'Choose Image'}
           </label>
           {value && !is_uploading && (
             <button type="button" className="button" onClick={() => on_change('')}>

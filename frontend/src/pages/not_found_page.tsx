@@ -3,15 +3,15 @@ import { EmptyState } from '../components/empty_state';
 import { use_document_title } from '../hooks/use_document_title';
 
 export function NotFoundPage() {
-  use_document_title('Page not found');
+  use_document_title('Page Not Found');
 
   return (
     <EmptyState
-      title="Page not found"
+      title="Page Not Found"
       message="This page does not exist or was moved."
       action={
         <Link to="/browse" className="button button_primary">
-          Go to genres
+          Go to Genres
         </Link>
       }
     />

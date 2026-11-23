@@ -22,7 +22,7 @@ export function SearchBox() {
         value={value}
         maxLength={100}
         autoComplete="off"
-        placeholder="Search music"
+        placeholder="Search Music"
         aria-label="Search genres, artists, albums and songs"
         onChange={(event) => set_value(event.target.value)}
       />

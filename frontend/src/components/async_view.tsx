@@ -10,10 +10,10 @@ interface AsyncViewProps<T> {
 function ErrorBox({ message, on_retry }: { message: string; on_retry: () => void }) {
   return (
     <div className="state_box state_box_error" role="alert">
-      <h2 className="state_title">Could not load this page</h2>
+      <h2 className="state_title">Could Not Load This Page</h2>
       <p className="state_text">{message}</p>
       <button type="button" className="button" onClick={on_retry}>
-        Try again
+        Try Again
       </button>
     </div>
   );

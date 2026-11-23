@@ -29,7 +29,7 @@ export function BrowseLayout() {
   return (
     <div className="app_shell">
       <a className="skip_link" href="#main">
-        Skip to content
+        Skip to Content
       </a>
       <AppHeader />
       <main id="main" key={pathname} className={`page page_enter_${direction}`}>

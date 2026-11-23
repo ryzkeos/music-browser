@@ -41,7 +41,7 @@ export function ArtistsPage() {
         const add_button = is_admin ? (
           <button type="button" className="button button_primary" onClick={() => set_dialog({ artist: null })}>
             <PlusIcon />
-            Add artist
+            Add Artist
           </button>
         ) : undefined;
 
@@ -51,7 +51,7 @@ export function ArtistsPage() {
             <PageHead title={genre.name} subtitle={genre.description || 'Pick an artist to see their songs and albums.'} actions={add_button} />
             {artists.length === 0 ? (
               <EmptyState
-                title="No artists yet"
+                title="No Artists Yet"
                 message={is_admin ? 'Add the first artist in this genre.' : 'No artists have been added to this genre yet.'}
                 action={add_button}
               />
@@ -74,9 +74,9 @@ export function ArtistsPage() {
                               request_delete({
                                 resource: 'artists',
                                 id: artist.id,
-                                title: 'Delete artist',
+                                title: 'Delete Artist',
                                 message: `Delete "${artist.name}" with all of their albums and songs? This cannot be undone.`,
-                                success: 'Artist deleted',
+                                success: 'Artist Deleted',
                               })
                           : undefined
                       }
@@ -87,13 +87,13 @@ export function ArtistsPage() {
             )}
             {dialog && (
               <FormModal
-                title={dialog.artist ? 'Edit artist' : 'Add artist'}
+                title={dialog.artist ? 'Edit Artist' : 'Add Artist'}
                 fields={artist_fields}
                 initial={artist_initial(dialog.artist)}
-                submit_label={dialog.artist ? 'Save changes' : 'Add artist'}
+                submit_label={dialog.artist ? 'Save Changes' : 'Add Artist'}
                 on_submit={async (values) => {
                   await api.save('artists', dialog.artist?.id ?? null, artist_payload(values, genre.id));
-                  notify(dialog.artist ? 'Artist updated' : 'Artist added', 'success');
+                  notify(dialog.artist ? 'Artist Updated' : 'Artist Added', 'success');
                   state.reload();
                 }}
                 on_close={() => set_dialog(null)}

@@ -33,7 +33,7 @@ export function AlbumPage() {
         const add_button = is_admin ? (
           <button type="button" className="button button_primary" onClick={() => set_dialog({ song: null })}>
             <PlusIcon />
-            Add song
+            Add Song
           </button>
         ) : undefined;
         const details = [album.year ? String(album.year) : null, plural(songs.length, 'song')].filter(Boolean).join(' · ');
@@ -54,7 +54,7 @@ export function AlbumPage() {
             </p>
             {songs.length === 0 ? (
               <EmptyState
-                title="No songs yet"
+                title="No Songs Yet"
                 message={is_admin ? 'Add the first song on this album.' : 'No songs have been added to this album yet.'}
                 action={add_button}
               />
@@ -64,7 +64,7 @@ export function AlbumPage() {
                   <SongRow
                     key={song.id}
                     song={song}
-                    subtitle={song.has_lyrics ? 'Lyrics available' : 'No lyrics yet'}
+                    subtitle={song.has_lyrics ? 'Lyrics Available' : 'No Lyrics Yet'}
                     is_busy={is_busy}
                     on_edit={is_admin ? () => set_dialog({ song }) : undefined}
                     on_delete={
@@ -73,9 +73,9 @@ export function AlbumPage() {
                             request_delete({
                               resource: 'songs',
                               id: song.id,
-                              title: 'Delete song',
+                              title: 'Delete Song',
                               message: `Delete "${song.title}" and its lyrics? This cannot be undone.`,
-                              success: 'Song deleted',
+                              success: 'Song Deleted',
                             })
                         : undefined
                     }
@@ -85,13 +85,13 @@ export function AlbumPage() {
             )}
             {dialog && (
               <FormModal
-                title={dialog.song ? 'Edit song' : 'Add song'}
+                title={dialog.song ? 'Edit Song' : 'Add Song'}
                 fields={song_fields(null)}
                 initial={song_initial(dialog.song)}
-                submit_label={dialog.song ? 'Save changes' : 'Add song'}
+                submit_label={dialog.song ? 'Save Changes' : 'Add Song'}
                 on_submit={async (values) => {
                   await api.save('songs', dialog.song?.id ?? null, song_payload(values, artist.id, album.id));
-                  notify(dialog.song ? 'Song updated' : 'Song added', 'success');
+                  notify(dialog.song ? 'Song Updated' : 'Song Added', 'success');
                   state.reload();
                 }}
                 on_close={() => set_dialog(null)}

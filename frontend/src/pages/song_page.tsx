@@ -42,7 +42,7 @@ export function SongPage() {
           <>
             <button type="button" className="button" onClick={() => set_is_editing(true)} disabled={is_busy}>
               <EditIcon />
-              Edit info
+              Edit Info
             </button>
             <button
               type="button"
@@ -52,9 +52,9 @@ export function SongPage() {
                 request_delete({
                   resource: 'songs',
                   id: song.id,
-                  title: 'Delete song',
+                  title: 'Delete Song',
                   message: `Delete "${song.title}" and its lyrics? This cannot be undone.`,
-                  success: 'Song deleted',
+                  success: 'Song Deleted',
                 })
               }
             >
@@ -92,7 +92,7 @@ export function SongPage() {
                 </InfoItem>
                 <InfoItem label="Year">{show(song.year)}</InfoItem>
                 <InfoItem label="Duration">{format_duration(song.duration_seconds)}</InfoItem>
-                <InfoItem label="Track number">{show(song.track_number)}</InfoItem>
+                <InfoItem label="Track Number">{show(song.track_number)}</InfoItem>
                 <InfoItem label="Writers">{show(song.writers)}</InfoItem>
                 <InfoItem label="Producers">{show(song.producers)}</InfoItem>
               </dl>
@@ -102,24 +102,24 @@ export function SongPage() {
             <div className="page_actions">
               {song.has_lyrics || is_admin ? (
                 <Link to={`/songs/${song.id}/lyrics`} className="button button_primary button_large">
-                  {song.has_lyrics ? 'Lyrics' : 'Add lyrics'}
+                  {song.has_lyrics ? 'Lyrics' : 'Add Lyrics'}
                 </Link>
               ) : (
                 <span className="button button_large" aria-disabled="true">
-                  No lyrics yet
+                  No Lyrics Yet
                 </span>
               )}
             </div>
 
             {is_editing && (
               <FormModal
-                title="Edit song"
+                title="Edit Song"
                 fields={song_fields(artist_albums)}
                 initial={song_initial(song)}
-                submit_label="Save changes"
+                submit_label="Save Changes"
                 on_submit={async (values) => {
                   await api.save('songs', song.id, song_payload(values, artist.id));
-                  notify('Song updated', 'success');
+                  notify('Song Updated', 'success');
                   state.reload();
                 }}
                 on_close={() => set_is_editing(false)}

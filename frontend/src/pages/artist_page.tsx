@@ -53,11 +53,11 @@ export function ArtistPage() {
           <>
             <button type="button" className="button" onClick={() => set_dialog({ kind: 'album', album: null })}>
               <PlusIcon />
-              Add album
+              Add Album
             </button>
             <button type="button" className="button button_primary" onClick={() => set_dialog({ kind: 'song', song: null })}>
               <PlusIcon />
-              Add song
+              Add Song
             </button>
           </>
         ) : undefined;
@@ -78,7 +78,7 @@ export function ArtistPage() {
                 Albums
               </h2>
               {albums.length === 0 ? (
-                <EmptyState title="No albums yet" message="This artist has no albums listed." />
+                <EmptyState title="No Albums Yet" message="This artist has no albums listed." />
               ) : (
                 <ul className="card_grid">
                   {albums.map((album) => (
@@ -98,9 +98,9 @@ export function ArtistPage() {
                                 request_delete({
                                   resource: 'albums',
                                   id: album.id,
-                                  title: 'Delete album',
+                                  title: 'Delete Album',
                                   message: `Delete "${album.title}"? Its songs stay with this artist as singles.`,
-                                  success: 'Album deleted',
+                                  success: 'Album Deleted',
                                 })
                             : undefined
                         }
@@ -116,7 +116,7 @@ export function ArtistPage() {
                 Songs
               </h2>
               {songs.length === 0 ? (
-                <EmptyState title="No songs yet" message="This artist has no songs listed." />
+                <EmptyState title="No Songs Yet" message="This artist has no songs listed." />
               ) : (
                 <ul className="song_list">
                   {songs.map((song) => (
@@ -132,9 +132,9 @@ export function ArtistPage() {
                               request_delete({
                                 resource: 'songs',
                                 id: song.id,
-                                title: 'Delete song',
+                                title: 'Delete Song',
                                 message: `Delete "${song.title}" and its lyrics? This cannot be undone.`,
-                                success: 'Song deleted',
+                                success: 'Song Deleted',
                               })
                           : undefined
                       }
@@ -146,13 +146,13 @@ export function ArtistPage() {
 
             {dialog?.kind === 'album' && (
               <FormModal
-                title={dialog.album ? 'Edit album' : 'Add album'}
+                title={dialog.album ? 'Edit Album' : 'Add Album'}
                 fields={album_fields}
                 initial={album_initial(dialog.album)}
-                submit_label={dialog.album ? 'Save changes' : 'Add album'}
+                submit_label={dialog.album ? 'Save Changes' : 'Add Album'}
                 on_submit={async (values) => {
                   await api.save('albums', dialog.album?.id ?? null, album_payload(values, artist.id));
-                  notify(dialog.album ? 'Album updated' : 'Album added', 'success');
+                  notify(dialog.album ? 'Album Updated' : 'Album Added', 'success');
                   state.reload();
                 }}
                 on_close={() => set_dialog(null)}
@@ -160,13 +160,13 @@ export function ArtistPage() {
             )}
             {dialog?.kind === 'song' && (
               <FormModal
-                title={dialog.song ? 'Edit song' : 'Add song'}
+                title={dialog.song ? 'Edit Song' : 'Add Song'}
                 fields={song_fields(albums)}
                 initial={song_initial(dialog.song)}
-                submit_label={dialog.song ? 'Save changes' : 'Add song'}
+                submit_label={dialog.song ? 'Save Changes' : 'Add Song'}
                 on_submit={async (values) => {
                   await api.save('songs', dialog.song?.id ?? null, song_payload(values, artist.id));
-                  notify(dialog.song ? 'Song updated' : 'Song added', 'success');
+                  notify(dialog.song ? 'Song Updated' : 'Song Added', 'success');
                   state.reload();
                 }}
                 on_close={() => set_dialog(null)}

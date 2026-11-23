@@ -33,7 +33,7 @@ function ResultGroup({ title, children }: { title: string; children: ReactNode }
 function Results({ results }: { results: SearchResults }) {
   const total = results.genres.length + results.artists.length + results.albums.length + results.songs.length;
   if (total === 0) {
-    return <EmptyState title="No results" message="Try a different word or remove the filter." />;
+    return <EmptyState title="No Results" message="Try a different word or remove the filter." />;
   }
   return (
     <>

@@ -28,7 +28,7 @@ export function GenresPage() {
   const add_button = is_admin ? (
     <button type="button" className="button button_primary" onClick={() => set_dialog({ genre: null })}>
       <PlusIcon />
-      Add genre
+      Add Genre
     </button>
   ) : undefined;
 
@@ -40,7 +40,7 @@ export function GenresPage() {
         {(genres) =>
           genres.length === 0 ? (
             <EmptyState
-              title="No genres yet"
+              title="No Genres Yet"
               message={is_admin ? 'Add the first genre to get started.' : 'Nothing has been added yet. Please check back later.'}
               action={add_button}
             />
@@ -61,9 +61,9 @@ export function GenresPage() {
                             request_delete({
                               resource: 'genres',
                               id: genre.id,
-                              title: 'Delete genre',
+                              title: 'Delete Genre',
                               message: `Delete "${genre.name}" and all of its artists, albums and songs? This cannot be undone.`,
-                              success: 'Genre deleted',
+                              success: 'Genre Deleted',
                             })
                         : undefined
                     }
@@ -76,13 +76,13 @@ export function GenresPage() {
       </AsyncView>
       {dialog && (
         <FormModal
-          title={dialog.genre ? 'Edit genre' : 'Add genre'}
+          title={dialog.genre ? 'Edit Genre' : 'Add Genre'}
           fields={genre_fields}
           initial={genre_initial(dialog.genre)}
-          submit_label={dialog.genre ? 'Save changes' : 'Add genre'}
+          submit_label={dialog.genre ? 'Save Changes' : 'Add Genre'}
           on_submit={async (values) => {
             await api.save('genres', dialog.genre?.id ?? null, genre_payload(values));
-            notify(dialog.genre ? 'Genre updated' : 'Genre added', 'success');
+            notify(dialog.genre ? 'Genre Updated' : 'Genre Added', 'success');
             state.reload();
           }}
           on_close={() => set_dialog(null)}

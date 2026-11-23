@@ -16,7 +16,7 @@ export function AdminLoginPage() {
   const [error, set_error] = useState<string | null>(null);
   const [is_submitting, set_is_submitting] = useState(false);
   const field_id = useId();
-  use_document_title('Admin login');
+  use_document_title('Admin Login');
 
   const handle_submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -29,7 +29,7 @@ export function AdminLoginPage() {
     set_error(null);
     try {
       await login(password);
-      notify('Logged in as admin', 'success');
+      notify('Logged In as Admin', 'success');
       navigate('/browse');
     } catch (failure) {
       set_error(error_message(failure));
@@ -40,11 +40,11 @@ export function AdminLoginPage() {
   if (is_ready && is_admin) {
     return (
       <EmptyState
-        title="You are logged in"
+        title="You Are Logged In"
         message="Admin tools are shown on every page while you are logged in."
         action={
           <Link to="/browse" className="button button_primary">
-            Go to genres
+            Go to Genres
           </Link>
         }
       />
@@ -53,7 +53,7 @@ export function AdminLoginPage() {
 
   return (
     <form className="auth_card" noValidate onSubmit={handle_submit} aria-busy={is_submitting}>
-      <h1 className="auth_title">Admin login</h1>
+      <h1 className="auth_title">Admin Login</h1>
       <p className="page_subtitle">Only admins can add or change information. Browsing does not need a login.</p>
       <div className="field">
         <input
@@ -88,7 +88,7 @@ export function AdminLoginPage() {
       </div>
       <button type="submit" className="button button_primary button_block" disabled={is_submitting}>
         {is_submitting && <span className="spinner" aria-hidden="true" />}
-        {is_submitting ? 'Logging in…' : 'Log in'}
+        {is_submitting ? 'Logging In…' : 'Log In'}
       </button>
     </form>
   );

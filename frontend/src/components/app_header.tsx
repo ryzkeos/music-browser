@@ -15,7 +15,7 @@ export function AppHeader() {
     run(async () => {
       try {
         await logout();
-        notify('logged out', 'success');
+        notify('Logged Out', 'success');
       } catch (error) {
         notify(error_message(error), 'error');
       }
@@ -34,13 +34,13 @@ export function AppHeader() {
               <span className="badge">Admin</span>
               <button type="button" className="button" onClick={handle_logout} disabled={is_busy}>
                 <LogoutIcon />
-                {is_busy ? 'Logging out…' : 'Log out'}
+                {is_busy ? 'Logging Out…' : 'Log Out'}
               </button>
             </>
           )}
           {!is_admin && is_ready && (
             <Link to="/admin" className="button">
-              Admin login
+              Admin Login
             </Link>
           )}
         </div>
