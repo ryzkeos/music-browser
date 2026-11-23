@@ -16,6 +16,9 @@ Things other agents should reuse instead of recreating.
 - `users.ts`: normalize_email, check_password_rules, create_user, check_credentials, ensure_admin, to_public_user (strips the hash)
 - `rate_limit.ts`: create_rate_limiter, used by login and sign up in `auth.ts`
 - `routes/user_routes.ts`: admin only list, role change and delete for users
+- `musicbrainz.ts`: mb_get is the only function that calls MusicBrainz. It sends the User-Agent, keeps 1 request per second in one queue and retries 503. Never call MusicBrainz anywhere else
+- `import_service.ts`: search_artists, start_import and in-memory import jobs. Imported records carry an `mbid` so re-imports skip what exists
+- `routes/import_routes.ts`: admin only search, start and job status
 - `uploads.ts`: detect_image (magic byte check), save_upload, serve_upload. Svg is never allowed
 - `routes/search_routes.ts`: GET /api/search with q, type and genre_id
 
@@ -27,6 +30,7 @@ Things other agents should reuse instead of recreating.
 - `context/ui_context.tsx`: use_ui() gives notify (toasts) and confirm (dialog). Never use window.alert or window.confirm
 - `context/auth_context.tsx`: use_auth() gives is_admin, login, logout
 - `components/form_modal.tsx`: floating label form dialog for all add and edit flows
+- `pages/import_page.tsx`: admin only search, genre choice and progress panel
 - `components/auth_field.tsx`: floating label email and password field with show and hide toggle
 - `pages/auth_page.tsx` (log in and sign up), `pages/users_page.tsx` (admin only table)
 - `context/auth_context.tsx` now exposes user, is_admin, login, register, logout

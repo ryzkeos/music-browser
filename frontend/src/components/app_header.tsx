@@ -36,9 +36,14 @@ export function AppHeader() {
               </span>
               <span className="badge">{is_admin ? 'Admin' : 'User'}</span>
               {is_admin && (
-                <Link to="/users" className="button">
-                  Users
-                </Link>
+                <>
+                  <Link to="/import" className="button">
+                    Import
+                  </Link>
+                  <Link to="/users" className="button">
+                    Users
+                  </Link>
+                </>
               )}
               <button type="button" className="button" onClick={handle_logout} disabled={is_busy}>
                 <LogoutIcon />

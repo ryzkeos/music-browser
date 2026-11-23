@@ -1,9 +1,11 @@
 import type {
   AlbumDetail,
   AppUser,
+  ArtistCandidate,
   ArtistDetail,
   GenreDetail,
   GenreListItem,
+  ImportJob,
   LyricsDetail,
   SearchResults,
   SearchType,
@@ -81,6 +83,11 @@ export const api = {
   register: (email: string, password: string) =>
     request<{ user: AppUser }>('POST', '/auth/register', { email, password }),
   logout: () => request<{ user: null }>('POST', '/auth/logout'),
+
+  import_search: (query: string) => request<ArtistCandidate[]>('GET', `/import/search?q=${encodeURIComponent(query)}`),
+  start_import: (mbid: string, genre_id: string) =>
+    request<ImportJob>('POST', '/import/artist', genre_id ? { mbid, genre_id } : { mbid }),
+  get_import_job: (id: string) => request<ImportJob>('GET', `/import/jobs/${encode(id)}`),
 
   list_users: () => request<AppUser[]>('GET', '/users'),
   set_user_role: (id: string, role: UserRole) => request<AppUser>('PUT', `/users/${encode(id)}/role`, { role }),

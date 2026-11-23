@@ -98,3 +98,29 @@ export interface AppUser {
   role: UserRole;
   created_at: string;
 }
+
+export interface ArtistCandidate {
+  mbid: string;
+  name: string;
+  type: string;
+  country: string;
+  disambiguation: string;
+  years: string;
+  tags: string[];
+  score: number;
+}
+
+export interface ImportJob {
+  id: string;
+  status: 'running' | 'done' | 'error';
+  step: string;
+  done: number;
+  total: number;
+  artist_id: string | null;
+  artist_name: string;
+  added_albums: number;
+  added_songs: number;
+  skipped_albums: number;
+  warnings: string[];
+  error: string | null;
+}

@@ -18,7 +18,7 @@ npm install
 cp .env.example .env
 ```
 
-Edit `backend/.env` and set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 8 characters) and a `SESSION_SECRET` of at least 32 characters. The admin account is created from these on first start.
+Edit `backend/.env` and set `MUSICBRAINZ_CONTACT` (your email or website, required by MusicBrainz for imports), `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 8 characters) and a `SESSION_SECRET` of at least 32 characters. The admin account is created from these on first start.
 
 ```
 cd ../frontend
@@ -46,6 +46,8 @@ Uploaded images are stored in `backend/data/uploads` and are not committed. Back
 
 Open http://localhost:5173. Anyone can browse. Visitors can sign up with an email and password to get a user account, which is read-only. Log in with the admin email and password to add, edit and delete content and to manage users from the Users page.
 
+Importing: log in as admin, open Import, search an artist and import. It adds the genre, albums, songs, credits and cover links from MusicBrainz, about one request per second, so large artists take a minute or more. Lyrics are never imported; add them by hand. Data is from MusicBrainz and cover images from the Cover Art Archive.
+
 Production: run `npm run build` in `frontend`, then `npm run build` and `npm start` in `backend`. The backend serves the built frontend, so set `NODE_ENV=production` and serve over https.
 
 ## Credits
@@ -60,3 +62,4 @@ Published: November 2026
 - v0.3: admin image upload for artist photos and album covers (png, jpg, webp, up to 2 MB)
 - v0.4: stack navigation with a scrollable trail, back button, level label and slide transitions
 - v0.5: title case interface text, flat full width stack trail, user accounts with email and password, admin Users page
+- v0.6: admin import of artists, albums, songs and credits from MusicBrainz

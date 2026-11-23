@@ -6,6 +6,7 @@ import { ArtistsPage } from './pages/artists_page';
 import { AuthPage } from './pages/auth_page';
 import { CoverPage } from './pages/cover_page';
 import { GenresPage } from './pages/genres_page';
+import { ImportPage } from './pages/import_page';
 import { LyricsPage } from './pages/lyrics_page';
 import { NotFoundPage } from './pages/not_found_page';
 import { SearchPage } from './pages/search_page';
@@ -26,6 +27,7 @@ export function App() {
         <Route path="search" element={<SearchPage />} />
         <Route path="login" element={<AuthPage mode="login" />} />
         <Route path="signup" element={<AuthPage mode="signup" />} />
+        <Route path="import" element={<ImportPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="admin" element={<Navigate to="/login" replace />} />
         <Route path="*" element={<NotFoundPage />} />
