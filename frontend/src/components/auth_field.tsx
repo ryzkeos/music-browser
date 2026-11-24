@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { EyeIcon, EyeOffIcon } from './icons';
+import { format_text } from '../lib/text_case';
 
 interface AuthFieldProps {
   label: string;
@@ -58,7 +59,7 @@ export function AuthField({ label, type, value, error, hint, autocomplete, autof
       )}
       {hint && !error && (
         <p id={`${id}-hint`} className="field_hint">
-          {hint}
+          {format_text(hint)}
         </p>
       )}
     </div>

@@ -11,6 +11,7 @@ import { use_document_title } from '../hooks/use_document_title';
 import { api, error_message } from '../lib/api';
 import { plural } from '../lib/format';
 import type { ArtistCandidate, ImportJob } from '../lib/types';
+import { format_text } from '../lib/text_case';
 
 const POLL_MS = 1500;
 
@@ -40,7 +41,7 @@ function JobPanel({ job, on_stop, is_stopping }: { job: ImportJob; on_stop: () =
       </p>
       {job.error && (
         <p role="alert" className="form_error">
-          {job.error.charAt(0).toUpperCase() + job.error.slice(1)}
+          {format_text(job.error)}
         </p>
       )}
       {job.warnings.length > 0 && (
@@ -216,7 +217,9 @@ export function ImportPage() {
       <section className="section">
         <h2 className="section_title">Top Artists</h2>
         <p className="card_meta">
-          Adds the 20 most listened artists that are not saved yet, with their albums and songs. Popularity comes from ListenBrainz. This can take an hour or more, and you can stop it at any time.
+          {format_text(
+            'Adds the 20 most listened artists that are not saved yet, with their albums and songs. Popularity comes from ListenBrainz. This can take an hour or more, and you can stop it at any time.',
+          )}
         </p>
         <div className="page_actions">
           <button type="button" className="button button_primary" disabled={is_starting || is_running} onClick={() => void handle_top()}>
@@ -307,7 +310,7 @@ export function ImportPage() {
           })}
         </ul>
       )}
-      <p className="card_meta">Data from MusicBrainz and ListenBrainz. Cover images from the Cover Art Archive.</p>
+      <p className="card_meta">{format_text('Data from MusicBrainz and ListenBrainz. Cover images from the Cover Art Archive.')}</p>
     </>
   );
 }

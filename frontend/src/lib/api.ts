@@ -13,6 +13,7 @@ import type {
   SongDetail,
   UserRole,
 } from './types';
+import { format_text } from './text_case';
 
 export type Resource = 'genres' | 'artists' | 'albums' | 'songs' | 'users';
 export type Payload = Record<string, unknown>;
@@ -37,7 +38,7 @@ export function set_unauthorized_handler(handler: (() => void) | null): void {
 
 export function error_message(error: unknown): string {
   const text = error instanceof Error ? error.message : FALLBACK_MESSAGE;
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return format_text(text);
 }
 
 async function request<T>(method: string, path: string, body?: unknown, file?: File): Promise<T> {

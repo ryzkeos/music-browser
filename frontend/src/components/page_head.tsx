@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { format_text } from '../lib/text_case';
 
 interface PageHeadProps {
   title: string;
@@ -28,8 +29,8 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
         <div className="page_head_text">
           <h1>{title}</h1>
           {subtitle && (
-            <p className="page_subtitle" title={subtitle}>
-              {subtitle}
+            <p className="page_subtitle" title={format_text(subtitle)}>
+              {format_text(subtitle)}
             </p>
           )}
         </div>

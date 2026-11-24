@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EditIcon, TrashIcon } from './icons';
+import { format_text } from '../lib/text_case';
 
 interface EntityCardProps {
   to: string;
@@ -49,8 +50,8 @@ export function EntityCard({
         </Link>
         {subtitle && <p className="card_meta">{subtitle}</p>}
         {text && (
-          <p className="card_text" title={text}>
-            {text}
+          <p className="card_text" title={format_text(text)}>
+            {format_text(text)}
           </p>
         )}
         {meta && <p className="card_meta">{meta}</p>}

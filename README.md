@@ -35,7 +35,7 @@ npm run seed
 npm run dev
 ```
 
-Run the frontend in a second terminal. It proxies `/api` to port 4000:
+Run the frontend in a second terminal. It runs on port 6001 and proxies `/api` and `/uploads` to the backend on port 4001:
 
 ```
 cd frontend
@@ -44,7 +44,7 @@ npm run dev
 
 The database is the file `backend/data/music_browser.sqlite` (set `DATABASE_FILE` to move it) and uploaded images are in `backend/data/uploads`. Neither is committed. Back up the `backend/data` folder. If an old `backend/data/db.json` exists, it is copied into the database on first start and renamed to `db.json.migrated`.
 
-Open http://localhost:5173. Anyone can browse. Visitors can sign up with an email and password to get a user account, which is read-only. Log in with the admin email and password to add, edit and delete content and to manage users from the Users page.
+Open http://localhost:6001, or http://<your computer's ip>:6001 from another device on the same network. Both servers listen on `0.0.0.0` (set `HOST` in `backend/.env` to change the backend). That makes them reachable by anyone on your network, so use a strong admin password. Anyone can browse. Visitors can sign up with an email and password to get a user account, which is read-only. Log in with the admin email and password to add, edit and delete content and to manage users from the Users page.
 
 Importing: log in as admin, open Import, search an artist and import. It adds the genre, albums, songs, credits and cover links from MusicBrainz, about one request per second, so large artists take a minute or more. Data is from MusicBrainz and cover images from the Cover Art Archive.
 
@@ -75,6 +75,7 @@ Published: November 2026
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
+- v0.15: text casing rule (one or two sentences in Title Case, three or more in sentence case), backend on port 4001, frontend on port 6001, both on 0.0.0.0
 - v0.14: 30 second song previews from Deezer on the song page
 - v0.13: AI text is now a short iconic tagline, song taglines are written when a song is first opened, admin buttons centered in page headers, descriptions cut at two lines
 - v0.12: artist images from TheAudioDB, Fanart.tv then Deezer, and Write With AI (Gemini) for genre, artist and song descriptions

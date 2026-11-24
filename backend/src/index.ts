@@ -81,8 +81,8 @@ const server = createServer(async (req, res) => {
 import_legacy_json();
 await ensure_admin();
 
-server.listen(config.port, () => {
-  console.log(`music browser api listening on port ${config.port}`);
+server.listen(config.port, config.host, () => {
+  console.log(`music browser api listening on ${config.host}:${config.port}`);
 });
 
 function shutdown(): void {

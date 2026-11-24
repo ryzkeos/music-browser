@@ -4,6 +4,7 @@ import type { FieldDef, FormValues } from '../lib/forms';
 import { ChevronDownIcon } from './icons';
 import { ImageField } from './image_field';
 import { Modal } from './modal';
+import { format_text } from '../lib/text_case';
 
 interface FormModalProps {
   title: string;
@@ -156,7 +157,7 @@ export function FormModal({ title, fields, initial, submit_label, on_submit, on_
                   {is_generating && <span className="spinner" aria-hidden="true" />}
                   {is_generating ? 'Writing…' : 'Write With AI'}
                 </button>
-                <span className="field_hint">Review the text before saving. AI can make mistakes.</span>
+                <span className="field_hint">{format_text('Review the text before saving. AI can make mistakes.')}</span>
                 {generate_error && (
                   <p role="alert" className="form_error">
                     {generate_error}

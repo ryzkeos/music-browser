@@ -1,14 +1,24 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-const api_target = process.env.API_PROXY_TARGET ?? 'http://localhost:4000';
+const api_target = process.env.API_PROXY_TARGET ?? 'http://localhost:4001';
+const proxy = {
+  '/api': { target: api_target, changeOrigin: false },
+  '/uploads': { target: api_target, changeOrigin: false },
+};
 
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5173,
-    proxy: {
-      '/api': { target: api_target, changeOrigin: false },
-    },
+    host: '0.0.0.0',
+    port: 6001,
+    strictPort: true,
+    proxy,
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 6001,
+    strictPort: true,
+    proxy,
   },
 });

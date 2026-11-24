@@ -15,6 +15,7 @@ import { use_document_title } from '../hooks/use_document_title';
 import { api } from '../lib/api';
 import { song_fields, song_initial, song_payload } from '../lib/forms';
 import { format_duration, show } from '../lib/format';
+import { format_text } from '../lib/text_case';
 
 function InfoItem({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -98,8 +99,8 @@ export function SongPage() {
                 <InfoItem label="Producers">{show(song.producers)}</InfoItem>
               </dl>
               {song.description && (
-                <p className="song_description" title={song.description}>
-                  {song.description}
+                <p className="song_description" title={format_text(song.description)}>
+                  {format_text(song.description)}
                 </p>
               )}
             </section>

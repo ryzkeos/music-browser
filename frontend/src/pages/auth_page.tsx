@@ -6,6 +6,7 @@ import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { use_document_title } from '../hooks/use_document_title';
 import { error_message } from '../lib/api';
+import { format_text } from '../lib/text_case';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
@@ -87,9 +88,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
       </div>
       <h1 className="auth_title">{is_signup ? 'Create Your Account' : 'Welcome Back'}</h1>
       <p className="page_subtitle">
-        {is_signup
-          ? 'Sign up with your email and a password. Browsing never needs an account.'
-          : 'Log in with your email and password.'}
+        {format_text(
+          is_signup
+            ? 'Sign up with your email and a password. Browsing never needs an account.'
+            : 'Log in with your email and password.',
+        )}
       </p>
       <AuthField
         label="Email"

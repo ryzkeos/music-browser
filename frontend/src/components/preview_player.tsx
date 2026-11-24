@@ -43,7 +43,7 @@ export function PreviewPlayer({ song_id }: PreviewPlayerProps) {
           {is_loading ? 'Loading…' : 'Play 30 Second Preview'}
         </button>
       )}
-      <p className="field_hint">Preview from Deezer.</p>
+      <p className="field_hint">Preview From Deezer.</p>
       {error && (
         <p role="alert" className="form_error">
           {error}
