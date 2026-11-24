@@ -840,7 +840,8 @@ textarea {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--bg_page);
+  background: #060608;
+  color: #f2f2f5;
 }
 
 .cover_canvas {
@@ -870,7 +871,7 @@ textarea {
 
 .cover_tagline {
   max-width: 32rem;
-  color: var(--text_muted);
+  color: #a9a9b5;
   font-size: var(--text_lg);
 }
 
