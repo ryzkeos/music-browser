@@ -67,4 +67,5 @@ Published: November 2026
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
+- v0.9.1: fix import and lyrics failing with ETIMEDOUT on slow connections
 - v0.9: darker cover page with a rough abstract texture and dim animated music bars

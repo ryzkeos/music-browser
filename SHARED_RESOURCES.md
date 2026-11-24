@@ -13,6 +13,7 @@ Things other agents should reuse instead of recreating.
 - `legacy_import.ts`: one time copy of the old `db.json` into sqlite
 - `auth.ts`: signed cookie session, login rate limit
 - `router.ts`: route table; `{ admin: true }` marks write routes
+- `network.ts`: raises node's 250 ms per attempt connect limit to 5 s so slow routes to musicbrainz and lrclib work. Import it first in `index.ts`
 - `paths.ts`, `config.ts`: env and paths
 - `passwords.ts`: hash_password, verify_password (scrypt). Never store or log plain passwords
 - `users.ts`: normalize_email, check_password_rules, create_user, check_credentials, ensure_admin, to_public_user (strips the hash)

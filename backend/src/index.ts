@@ -1,3 +1,4 @@
+import './network.js';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { cookie_name, verify_token } from './auth.js';
 import { config } from './config.js';
