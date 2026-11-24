@@ -117,12 +117,14 @@ export interface ArtistCandidate {
 
 export interface ImportJob {
   id: string;
-  status: 'running' | 'done' | 'error';
+  status: 'running' | 'done' | 'error' | 'stopped';
   step: string;
   done: number;
   total: number;
   artist_id: string | null;
   artist_name: string;
+  artists_total: number;
+  artists_done: number;
   added_albums: number;
   added_songs: number;
   skipped_albums: number;

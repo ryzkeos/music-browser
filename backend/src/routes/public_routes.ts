@@ -1,3 +1,4 @@
+import { ensure_lyrics } from '../auto_lyrics.js';
 import { send_json } from '../http_utils.js';
 import { get_album_or_404, get_artist_or_404, get_genre_or_404, get_song_or_404 } from '../lookup.js';
 import {
@@ -38,7 +39,9 @@ export function register_public_routes(router: Router): void {
     send_json(res, 200, { album, artist, genre, songs: list_songs_of_album(album.id) });
   });
 
-  router.add('GET', '/api/songs/:id', async ({ res, params }) => {
+  router.add('GET', '/api/songs/:id', async ({ req, res, params }) => {
+    get_song_or_404(params.id!);
+    await ensure_lyrics(params.id!, req.socket.remoteAddress ?? 'unknown');
     const song = get_song_or_404(params.id!);
     const artist = get_artist_or_404(song.artist_id);
     const genre = get_genre_or_404(artist.genre_id);
@@ -46,7 +49,9 @@ export function register_public_routes(router: Router): void {
     send_json(res, 200, { song, artist, genre, album, artist_albums: list_albums_by_title(artist.id) });
   });
 
-  router.add('GET', '/api/songs/:id/lyrics', async ({ res, params }) => {
+  router.add('GET', '/api/songs/:id/lyrics', async ({ req, res, params }) => {
+    get_song_or_404(params.id!);
+    await ensure_lyrics(params.id!, req.socket.remoteAddress ?? 'unknown');
     const song = get_song_or_404(params.id!);
     const artist = get_artist_or_404(song.artist_id);
     const genre = get_genre_or_404(artist.genre_id);

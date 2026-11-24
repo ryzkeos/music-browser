@@ -88,6 +88,8 @@ export const api = {
   import_search: (query: string) => request<ArtistCandidate[]>('GET', `/import/search?q=${encodeURIComponent(query)}`),
   start_import: (mbid: string, genre_id: string) =>
     request<ImportJob>('POST', '/import/artist', genre_id ? { mbid, genre_id } : { mbid }),
+  start_top_import: () => request<ImportJob>('POST', '/import/top'),
+  stop_import_job: (id: string) => request<ImportJob>('POST', `/import/jobs/${encode(id)}/stop`),
   get_import_job: (id: string) => request<ImportJob>('GET', `/import/jobs/${encode(id)}`),
 
   list_users: () => request<AppUser[]>('GET', '/users'),

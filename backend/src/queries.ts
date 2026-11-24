@@ -191,7 +191,27 @@ export function update_song(id: string, fields: Omit<Song, 'id' | 'artist_id' | 
 }
 
 export function set_song_lyrics(id: string, lyrics: string): void {
-  exec('UPDATE songs SET lyrics = ? WHERE id = ?', lyrics, id);
+  exec('UPDATE songs SET lyrics = ?, lyrics_checked_at = ? WHERE id = ?', lyrics, new Date().toISOString(), id);
+}
+
+export function mark_lyrics_checked(id: string): void {
+  exec('UPDATE songs SET lyrics_checked_at = ? WHERE id = ?', new Date().toISOString(), id);
+}
+
+export function needs_lyrics_lookup(id: string): boolean {
+  const row = one<{ needs: number }>(
+    'SELECT (length(trim(lyrics)) = 0 AND lyrics_checked_at IS NULL) AS needs FROM songs WHERE id = ?',
+    id,
+  );
+  return Boolean(row?.needs);
+}
+
+export function get_song_for_lookup(id: string): { title: string; duration_seconds: number | null; artist_name: string; album_title: string | null } | undefined {
+  return one(
+    `SELECT s.title, s.duration_seconds, a.name AS artist_name, b.title AS album_title
+     FROM songs s JOIN artists a ON a.id = s.artist_id LEFT JOIN albums b ON b.id = s.album_id WHERE s.id = ?`,
+    id,
+  );
 }
 
 export function delete_song(id: string): void {

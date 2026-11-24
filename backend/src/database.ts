@@ -54,6 +54,7 @@ const migrations: string[] = [
   CREATE UNIQUE INDEX idx_artists_mbid ON artists(mbid) WHERE mbid IS NOT NULL;
   CREATE UNIQUE INDEX idx_albums_artist_mbid ON albums(artist_id, mbid) WHERE mbid IS NOT NULL;
   `,
+  `ALTER TABLE songs ADD COLUMN lyrics_checked_at TEXT;`,
 ];
 
 mkdirSync(path.dirname(database_file), { recursive: true });

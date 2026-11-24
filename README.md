@@ -48,7 +48,9 @@ Open http://localhost:5173. Anyone can browse. Visitors can sign up with an emai
 
 Importing: log in as admin, open Import, search an artist and import. It adds the genre, albums, songs, credits and cover links from MusicBrainz, about one request per second, so large artists take a minute or more. Data is from MusicBrainz and cover images from the Cover Art Archive.
 
-Lyrics: on a song's lyrics page, admins can press Import Lyrics. It looks the song up on LRCLIB (lrclib.net) by title, artist, album and length and opens the result in the editor for review. Nothing is saved until you press Save Lyrics. Most lyrics are copyrighted, so only keep ones you have the right to show. LRCLIB is not asked for more than about one request per second.
+Top artists: on the Import page, Import Top 20 Artists adds the 20 most listened artists that are not saved yet. Ranking comes from ListenBrainz because MusicBrainz has no popularity ranking. It runs in the background and can take an hour or more.
+
+Lyrics: the first time anyone opens a song that has no lyrics, the server looks them up on LRCLIB and saves what it finds. A song with no match is checked only once. This means visitors can trigger outside requests (limited to 30 per 10 minutes per address), so it is meant for personal use. Admins can also press Import Lyrics on a song's lyrics page to load a match into the editor. It looks the song up on LRCLIB (lrclib.net) by title, artist, album and length and opens the result in the editor for review. Nothing is saved until you press Save Lyrics. Most lyrics are copyrighted, so only keep ones you have the right to show. LRCLIB is not asked for more than about one request per second.
 
 Production: run `npm run build` in `frontend`, then `npm run build` and `npm start` in `backend`. The backend serves the built frontend, so set `NODE_ENV=production` and serve over https.
 
@@ -67,6 +69,7 @@ Published: November 2026
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
+- v0.11: Import Top 20 Artists (ranked by ListenBrainz, skips saved ones) with a stop button, and lyrics fetched from LRCLIB and saved the first time a song is opened
 - v0.10: dark wall background on every page, simpler header with an account menu, softer cards and spacing
 - v0.9.1: fix import and lyrics failing with ETIMEDOUT on slow connections
 - v0.9: darker cover page with a rough abstract texture and dim animated music bars

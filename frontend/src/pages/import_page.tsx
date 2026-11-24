@@ -14,20 +14,24 @@ import type { ArtistCandidate, ImportJob } from '../lib/types';
 
 const POLL_MS = 1500;
 
-function JobPanel({ job }: { job: ImportJob }) {
+function JobPanel({ job, on_stop, is_stopping }: { job: ImportJob; on_stop: () => void; is_stopping: boolean }) {
   const percent = job.total > 0 ? Math.round((job.done / job.total) * 100) : 0;
   return (
     <section className="job_panel" aria-live="polite" aria-label="Import progress">
-      <h2 className="section_title">{job.status === 'done' ? 'Import Finished' : job.status === 'error' ? 'Import Stopped' : 'Importing'}: {job.artist_name}</h2>
+      <h2 className="section_title">{job.status === 'done' ? 'Import Finished' : job.status === 'running' ? 'Importing' : 'Import Stopped'}: {job.artist_name}</h2>
       {job.status === 'running' && (
         <>
           <progress className="job_progress" value={job.total > 0 ? job.done : undefined} max={job.total > 0 ? job.total : undefined} aria-label="Import progress">
             {percent}%
           </progress>
           <p className="card_meta">
+            {job.artists_total > 0 ? `Artist ${Math.min(job.artists_done + 1, job.artists_total)} of ${job.artists_total}. ` : ''}
             {job.step}
             {job.total > 0 ? ` (${job.done} of ${job.total} albums)` : ''}
           </p>
+          <button type="button" className="button" onClick={on_stop} disabled={is_stopping}>
+            {is_stopping ? 'Stopping…' : 'Stop Import'}
+          </button>
         </>
       )}
       <p className="card_meta">
@@ -66,6 +70,7 @@ export function ImportPage() {
   const [genre_id, set_genre_id] = useState('');
   const [job, set_job] = useState<ImportJob | null>(null);
   const [is_starting, set_is_starting] = useState(false);
+  const [is_stopping, set_is_stopping] = useState(false);
   const select_id = useId();
   use_document_title('Import');
 
@@ -140,13 +145,51 @@ export function ImportPage() {
     }
   };
 
+  const handle_top = async () => {
+    if (is_starting || is_running) return;
+    set_is_starting(true);
+    try {
+      set_job(await api.start_top_import());
+    } catch (error) {
+      notify(error_message(error), 'error');
+    } finally {
+      set_is_starting(false);
+    }
+  };
+
+  const handle_stop = async () => {
+    if (!job || is_stopping) return;
+    set_is_stopping(true);
+    try {
+      await api.stop_import_job(job.id);
+    } catch (error) {
+      notify(error_message(error), 'error');
+    } finally {
+      set_is_stopping(false);
+    }
+  };
+
   return (
     <>
       <PageHead
         title="Import From MusicBrainz"
-        subtitle="Search an artist, then import their genre, albums, songs and credits. Lyrics are imported separately from each song's lyrics page."
+        subtitle="Search an artist, then import their genre, albums, songs and credits. Lyrics are fetched automatically the first time someone opens a song."
       />
 
+      <section className="section">
+        <h2 className="section_title">Top Artists</h2>
+        <p className="card_meta">
+          Adds the 20 most listened artists that are not saved yet, with their albums and songs. Popularity comes from ListenBrainz. This can take an hour or more, and you can stop it at any time.
+        </p>
+        <div className="page_actions">
+          <button type="button" className="button button_primary" disabled={is_starting || is_running} onClick={() => void handle_top()}>
+            {is_starting && <span className="spinner" aria-hidden="true" />}
+            Import Top 20 Artists
+          </button>
+        </div>
+      </section>
+
+      <h2 className="section_title">Or Search One Artist</h2>
       <form className="import_search" role="search" onSubmit={handle_search}>
         <input
           type="search"
@@ -181,7 +224,7 @@ export function ImportPage() {
         <ChevronDownIcon className="field_chevron" />
       </div>
 
-      {job && <JobPanel job={job} />}
+      {job && <JobPanel job={job} on_stop={() => void handle_stop()} is_stopping={is_stopping} />}
 
       {is_searching && <CardGridSkeleton count={3} />}
       {!is_searching && results && results.length === 0 && (
@@ -215,7 +258,7 @@ export function ImportPage() {
           })}
         </ul>
       )}
-      <p className="card_meta">Data from MusicBrainz. Cover images from the Cover Art Archive.</p>
+      <p className="card_meta">Data from MusicBrainz and ListenBrainz. Cover images from the Cover Art Archive.</p>
     </>
   );
 }

@@ -21,6 +21,8 @@ Things other agents should reuse instead of recreating.
 - `routes/user_routes.ts`: admin only list, role change and delete for users
 - `musicbrainz.ts`: mb_get is the only function that calls MusicBrainz. It sends the User-Agent, keeps 1 request per second in one queue and retries 503. Never call MusicBrainz anywhere else
 - `import_service.ts`: search_artists, start_import and in-memory import jobs. Imported records carry an `mbid` so re-imports skip what exists
+- `listenbrainz.ts`: fetch_top_artists, the only call to ListenBrainz
+- `auto_lyrics.ts`: ensure_lyrics runs on song and lyrics reads. Saves results and uses `songs.lyrics_checked_at` so a song is looked up once
 - `lrclib.ts`: find_lyrics is the only function that calls LRCLIB. One queue, User-Agent, retries 429 once. It never saves; the admin reviews and saves through the lyrics route
 - `routes/import_routes.ts`: admin only search, start and job status
 - `uploads.ts`: detect_image (magic byte check), save_upload, serve_upload. Svg is never allowed

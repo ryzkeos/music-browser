@@ -11,6 +11,7 @@ import {
   type MbTrack,
 } from './musicbrainz.js';
 import { transaction } from './database.js';
+import { fetch_top_artists } from './listenbrainz.js';
 import {
   find_album_for_import,
   find_artist_by_mbid,
@@ -43,12 +44,14 @@ export interface ArtistCandidate {
 
 export interface ImportJob {
   id: string;
-  status: 'running' | 'done' | 'error';
+  status: 'running' | 'done' | 'error' | 'stopped';
   step: string;
   done: number;
   total: number;
   artist_id: string | null;
   artist_name: string;
+  artists_total: number;
+  artists_done: number;
   added_albums: number;
   added_songs: number;
   skipped_albums: number;
@@ -57,6 +60,13 @@ export interface ImportJob {
 }
 
 const jobs = new Map<string, ImportJob>();
+const stop_requested = new Set<string>();
+
+class StoppedError extends Error {}
+
+function check_stop(job: ImportJob): void {
+  if (stop_requested.has(job.id)) throw new StoppedError('stopped');
+}
 
 function title_case(text: string): string {
   const small = new Set(['a', 'an', 'the', 'and', 'of', 'to', 'in', 'on', 'for', 'or', 'at', 'by']);
@@ -180,6 +190,8 @@ function new_job(artist_name: string): ImportJob {
     total: 0,
     artist_id: null,
     artist_name,
+    artists_total: 0,
+    artists_done: 0,
     added_albums: 0,
     added_songs: 0,
     skipped_albums: 0,
@@ -193,6 +205,13 @@ function new_job(artist_name: string): ImportJob {
 
 export function get_job(id: string): ImportJob | undefined {
   return jobs.get(id);
+}
+
+export function request_stop(id: string): boolean {
+  const job = jobs.get(id);
+  if (!job || job.status !== 'running') return false;
+  stop_requested.add(id);
+  return true;
 }
 
 export function has_running_job(): boolean {
@@ -268,58 +287,114 @@ async function import_album(artist: Artist, group: MbReleaseGroup, job: ImportJo
   job.added_songs += songs.length;
 }
 
-async function run_import(job: ImportJob, artist: Artist, mbid: string): Promise<void> {
-  try {
-    job.step = 'Finding albums';
-    const groups = await list_albums(mbid);
-    job.total = groups.length;
-    let failures = 0;
-    for (const group of groups) {
-      job.step = `Importing ${group.title}`;
-      if (find_album_for_import(artist.id, group.id, group.title)) {
-        job.skipped_albums += 1;
-      } else {
-        try {
-          await import_album(artist, group, job);
-          failures = 0;
-        } catch (error) {
-          failures += 1;
-          const reason = error instanceof Error ? error.message : 'unknown error';
-          job.warnings.push(`Skipped "${group.title}": ${reason}`);
-          if (failures >= max_consecutive_failures) throw new Error('too many albums failed in a row. stopped.');
-        }
+async function import_albums(job: ImportJob, artist: Artist, mbid: string): Promise<void> {
+  job.step = 'Finding albums';
+  const groups = await list_albums(mbid);
+  job.done = 0;
+  job.total = groups.length;
+  let failures = 0;
+  for (const group of groups) {
+    check_stop(job);
+    job.step = `Importing ${group.title}`;
+    if (find_album_for_import(artist.id, group.id, group.title)) {
+      job.skipped_albums += 1;
+    } else {
+      try {
+        await import_album(artist, group, job);
+        failures = 0;
+      } catch (error) {
+        failures += 1;
+        const reason = error instanceof Error ? error.message : 'unknown error';
+        job.warnings.push(`Skipped "${group.title}": ${reason}`);
+        if (failures >= max_consecutive_failures) throw new Error('too many albums failed in a row. stopped.');
       }
-      job.done += 1;
     }
-    job.step = 'Finished';
+    job.done += 1;
+  }
+}
+
+function finish_job(job: ImportJob, error: unknown): void {
+  stop_requested.delete(job.id);
+  if (!error) {
     job.status = 'done';
-  } catch (error) {
+    job.step = 'Finished';
+  } else if (error instanceof StoppedError) {
+    job.status = 'stopped';
+    job.step = 'Stopped';
+  } else {
     job.status = 'error';
     job.error = error instanceof Error ? error.message : 'the import failed';
     job.step = 'Stopped';
   }
 }
 
-export async function start_import(mbid: string, genre_id: string | undefined): Promise<ImportJob> {
-  const mb_artist = await mb_get<MbArtist>(`/artist/${mbid}`, { inc: 'genres+tags' });
-  const { genre, created } = resolve_genre(mb_artist, genre_id);
-
-  let artist = find_artist_by_mbid(mbid);
-  if (!artist) {
-    artist = {
-      id: randomUUID(),
-      genre_id: genre.id,
-      name: clip(mb_artist.name, 120),
-      bio: build_bio(mb_artist),
-      image_url: '',
-      mbid,
-    };
-    const new_artist = artist;
-    transaction(() => {
-      if (created) insert_genre(genre);
-      insert_artist(new_artist);
-    });
+async function run_import(job: ImportJob, artist: Artist, mbid: string): Promise<void> {
+  try {
+    await import_albums(job, artist, mbid);
+    finish_job(job, null);
+  } catch (error) {
+    finish_job(job, error);
   }
+}
+
+async function ensure_artist(mbid: string, genre_id: string | undefined): Promise<Artist> {
+  const mb_artist = await mb_get<MbArtist>(`/artist/${mbid}`, { inc: 'genres+tags' });
+  const existing = find_artist_by_mbid(mbid);
+  if (existing) return existing;
+  const { genre, created } = resolve_genre(mb_artist, genre_id);
+  const artist: Artist = {
+    id: randomUUID(),
+    genre_id: genre.id,
+    name: clip(mb_artist.name, 120),
+    bio: build_bio(mb_artist),
+    image_url: '',
+    mbid,
+  };
+  transaction(() => {
+    if (created) insert_genre(genre);
+    insert_artist(artist);
+  });
+  return artist;
+}
+
+async function run_top_import(job: ImportJob, mbids: { mbid: string; name: string }[]): Promise<void> {
+  let failed_in_a_row = 0;
+  try {
+    for (const item of mbids) {
+      check_stop(job);
+      job.artist_name = item.name;
+      job.step = 'Adding artist';
+      try {
+        const artist = await ensure_artist(item.mbid, undefined);
+        job.artist_id = artist.id;
+        await import_albums(job, artist, item.mbid);
+        failed_in_a_row = 0;
+      } catch (error) {
+        if (error instanceof StoppedError) throw error;
+        failed_in_a_row += 1;
+        job.warnings.push(`Skipped ${item.name}: ${error instanceof Error ? error.message : 'unknown error'}`);
+        if (failed_in_a_row >= max_consecutive_failures) throw new Error('too many artists failed in a row. stopped.');
+      }
+      job.artists_done += 1;
+    }
+    finish_job(job, null);
+  } catch (error) {
+    finish_job(job, error);
+  }
+}
+
+export async function start_top_import(): Promise<ImportJob> {
+  const top = await fetch_top_artists(config.top_artists_pool);
+  const fresh = top.filter((item) => !find_artist_by_mbid(item.mbid)).slice(0, config.top_artists_count);
+  if (fresh.length === 0) throw new HttpError(409, 'all of the top artists are already saved');
+  const job = new_job('Top Artists');
+  job.artists_total = fresh.length;
+  void run_top_import(job, fresh);
+  return job;
+}
+
+export async function start_import(mbid: string, genre_id: string | undefined): Promise<ImportJob> {
+  const artist = await ensure_artist(mbid, genre_id);
 
   const job = new_job(artist.name);
   job.artist_id = artist.id;
