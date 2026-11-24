@@ -81,7 +81,7 @@ export function StackTrail({ levels }: { levels: StackLevel[] }) {
           </ol>
         </div>
       </div>
-      <p className={`stack_level${parent?.to ? '' : ' stack_level_root'}`}>
+      <p className="stack_level">
         Level {levels.length} of {MAX_STACK_LEVELS}
       </p>
     </nav>

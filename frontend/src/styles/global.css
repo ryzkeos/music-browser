@@ -191,6 +191,7 @@ textarea {
 
 .app_shell {
   position: relative;
+  overflow-x: clip;
   z-index: 1;
   min-height: 100vh;
   min-height: 100dvh;
@@ -1197,14 +1198,20 @@ textarea {
 }
 
 .stack_trail {
-  margin-inline: calc(var(--page_pad) * -1);
-  padding: var(--space_1) var(--page_pad) 0;
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  padding: var(--space_1) var(--space_3) 0;
+  direction: ltr;
 }
 
 .stack_row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space_2);
+  max-width: 100%;
 }
 
 .stack_back {
@@ -1225,11 +1232,12 @@ textarea {
 }
 
 .stack_scroller {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
+  direction: ltr;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -1252,33 +1260,24 @@ textarea {
 
 .stack_list {
   display: flex;
+  flex-direction: row;
   align-items: center;
   width: max-content;
-  min-width: 100%;
 }
 
 .stack_item {
   display: inline-flex;
-  flex: 1 0 auto;
+  flex: none;
   align-items: center;
-  justify-content: center;
   gap: var(--space_1);
-  scroll-snap-align: end;
+  scroll-snap-align: center;
   white-space: nowrap;
-}
-
-.stack_item:first-child {
-  justify-content: flex-start;
-}
-
-.stack_item:last-child {
-  justify-content: flex-end;
 }
 
 .stack_chip {
   display: inline-flex;
   align-items: center;
-  max-width: 14rem;
+  max-width: max(20vw, 7rem);
   min-height: 2.75rem;
   padding: 0 var(--space_2);
   overflow: hidden;
@@ -1309,13 +1308,9 @@ a.stack_chip:hover {
 }
 
 .stack_level {
-  padding-left: calc(2.75rem + var(--space_2));
   color: var(--text_muted);
   font-size: 0.75rem;
-}
-
-.stack_level_root {
-  padding-left: var(--space_2);
+  text-align: center;
 }
 
 @keyframes enter_forward {

@@ -75,6 +75,7 @@ Published: November 2026
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
+- v0.16: stack trail reads left to right, is centered across the full screen width, chips are at most 20% of the screen wide, and it scrolls sideways on small screens
 - v0.15: text casing rule (one or two sentences in Title Case, three or more in sentence case), backend on port 4001, frontend on port 6001, both on 0.0.0.0
 - v0.14: 30 second song previews from Deezer on the song page
 - v0.13: AI text is now a short iconic tagline, song taglines are written when a song is first opened, admin buttons centered in page headers, descriptions cut at two lines
