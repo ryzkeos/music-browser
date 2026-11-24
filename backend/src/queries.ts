@@ -78,6 +78,10 @@ export function list_artists_missing_image(): { id: string; name: string; mbid: 
   return all("SELECT id, name, mbid FROM artists WHERE image_url = '' ORDER BY name COLLATE NOCASE");
 }
 
+export function list_all_genres(): Genre[] {
+  return all(`SELECT ${genre_cols} FROM genres ORDER BY name COLLATE NOCASE`);
+}
+
 export function list_genres_missing_description(): Genre[] {
   return all(`SELECT ${genre_cols} FROM genres WHERE length(trim(description)) = 0 ORDER BY name COLLATE NOCASE`);
 }
@@ -202,7 +206,8 @@ export function insert_song(song: Song): void {
 
 export function update_song(id: string, fields: Omit<Song, 'id' | 'artist_id' | 'lyrics' | 'mbid'>): void {
   exec(
-    `UPDATE songs SET album_id = ?, title = ?, track_number = ?, duration_seconds = ?, year = ?, writers = ?, producers = ?, description = ?
+    `UPDATE songs SET album_id = ?, title = ?, track_number = ?, duration_seconds = ?, year = ?, writers = ?, producers = ?, description = ?,
+       description_checked_at = ?
      WHERE id = ?`,
     fields.album_id,
     fields.title,
@@ -212,8 +217,21 @@ export function update_song(id: string, fields: Omit<Song, 'id' | 'artist_id' | 
     fields.writers,
     fields.producers,
     fields.description,
+    new Date().toISOString(),
     id,
   );
+}
+
+export function set_song_description(id: string, description: string): void {
+  exec('UPDATE songs SET description = ?, description_checked_at = ? WHERE id = ?', description, new Date().toISOString(), id);
+}
+
+export function needs_description_lookup(id: string): boolean {
+  const row = one<{ needs: number }>(
+    'SELECT (length(trim(description)) = 0 AND description_checked_at IS NULL) AS needs FROM songs WHERE id = ?',
+    id,
+  );
+  return Boolean(row?.needs);
 }
 
 export function set_song_lyrics(id: string, lyrics: string): void {

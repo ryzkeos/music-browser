@@ -61,7 +61,7 @@ function JobPanel({ job, on_stop, is_stopping }: { job: ImportJob; on_stop: () =
 
 export function ImportPage() {
   const { user, is_admin, is_ready } = use_auth();
-  const { notify } = use_ui();
+  const { notify, confirm } = use_ui();
   const genres = use_async(() => (is_admin ? api.list_genres() : Promise.resolve([])), [is_admin]);
   const [query, set_query] = useState('');
   const [results, set_results] = useState<ArtistCandidate[] | null>(null);
@@ -71,7 +71,7 @@ export function ImportPage() {
   const [job, set_job] = useState<ImportJob | null>(null);
   const [is_starting, set_is_starting] = useState(false);
   const [is_stopping, set_is_stopping] = useState(false);
-  const [tool, set_tool] = useState<'images' | 'genres' | null>(null);
+  const [tool, set_tool] = useState<'images' | 'genres' | 'rewrite' | null>(null);
   const select_id = useId();
   use_document_title('Import');
 
@@ -172,13 +172,21 @@ export function ImportPage() {
     }
   };
 
-  const handle_genres = async () => {
+  const handle_genres = async (overwrite: boolean) => {
     if (tool) return;
-    set_tool('genres');
+    if (overwrite) {
+      const accepted = await confirm({
+        title: 'Rewrite All Genre Taglines',
+        message: 'This replaces the description of every genre, including ones you wrote yourself, with a new short line. Continue?',
+        confirm_label: 'Rewrite All',
+      });
+      if (!accepted) return;
+    }
+    set_tool(overwrite ? 'rewrite' : 'genres');
     try {
-      const result = await api.fill_genre_descriptions();
+      const result = await api.fill_genre_descriptions(overwrite);
       const failed = result.failed > 0 ? ` ${plural(result.failed, 'genre')} failed.` : '';
-      notify(`Wrote ${plural(result.filled, 'genre description')}.${failed}`, result.filled > 0 ? 'success' : 'info');
+      notify(`Wrote ${plural(result.filled, 'genre tagline')}.${failed}`, result.filled > 0 ? 'success' : 'info');
     } catch (error) {
       notify(error_message(error), 'error');
     } finally {
@@ -219,9 +227,13 @@ export function ImportPage() {
             {tool === 'images' && <span className="spinner" aria-hidden="true" />}
             Fetch Missing Artist Images
           </button>
-          <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_genres()}>
+          <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_genres(false)}>
             {tool === 'genres' && <span className="spinner" aria-hidden="true" />}
-            Write Missing Genre Descriptions
+            Write Missing Genre Taglines
+          </button>
+          <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_genres(true)}>
+            {tool === 'rewrite' && <span className="spinner" aria-hidden="true" />}
+            Rewrite All Genre Taglines
           </button>
         </div>
       </section>

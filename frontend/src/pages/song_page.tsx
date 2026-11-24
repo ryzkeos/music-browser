@@ -96,7 +96,11 @@ export function SongPage() {
                 <InfoItem label="Writers">{show(song.writers)}</InfoItem>
                 <InfoItem label="Producers">{show(song.producers)}</InfoItem>
               </dl>
-              {song.description && <p className="song_description">{song.description}</p>}
+              {song.description && (
+                <p className="song_description" title={song.description}>
+                  {song.description}
+                </p>
+              )}
             </section>
 
             <div className="page_actions">

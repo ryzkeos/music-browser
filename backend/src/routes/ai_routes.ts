@@ -1,6 +1,6 @@
 import { fill_missing_artist_images } from '../artist_images.js';
 import { is_ai_configured } from '../ai.js';
-import { fill_missing_genre_descriptions, generate_description, type DescriptionKind } from '../descriptions.js';
+import { fill_genre_descriptions, generate_description, type DescriptionKind } from '../descriptions.js';
 import { HttpError, send_json } from '../http_utils.js';
 import type { Router } from '../router.js';
 
@@ -24,11 +24,11 @@ export function register_ai_routes(router: Router): void {
   router.add(
     'POST',
     '/api/ai/genre-descriptions',
-    async ({ res }) => {
+    async ({ res, body }) => {
       if (!is_ai_configured()) throw new HttpError(503, 'ai is not set up. add AI_API_KEY to backend/.env');
-      send_json(res, 200, await fill_missing_genre_descriptions());
+      send_json(res, 200, await fill_genre_descriptions(body.overwrite === true));
     },
-    { admin: true, body: false },
+    admin,
   );
 
   router.add(

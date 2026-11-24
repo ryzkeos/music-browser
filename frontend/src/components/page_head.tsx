@@ -27,7 +27,11 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
         )}
         <div className="page_head_text">
           <h1>{title}</h1>
-          {subtitle && <p className="page_subtitle">{subtitle}</p>}
+          {subtitle && (
+            <p className="page_subtitle" title={subtitle}>
+              {subtitle}
+            </p>
+          )}
         </div>
       </div>
       {actions && <div className="page_actions">{actions}</div>}

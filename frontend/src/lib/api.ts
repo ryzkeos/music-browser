@@ -117,7 +117,8 @@ export const api = {
   import_lyrics: (id: string) => request<LyricsImportResult>('POST', `/songs/${encode(id)}/lyrics/import`),
   describe_with_ai: (kind: 'genre' | 'artist' | 'song', id: string) =>
     request<{ text: string }>('POST', '/ai/describe', { kind, id }),
-  fill_genre_descriptions: () => request<{ filled: number; failed: number }>('POST', '/ai/genre-descriptions'),
+  fill_genre_descriptions: (overwrite: boolean) =>
+    request<{ filled: number; failed: number }>('POST', '/ai/genre-descriptions', { overwrite }),
   fill_artist_images: () =>
     request<{ checked: number; filled: number; remaining: number }>('POST', '/import/artist-images'),
   save_lyrics: (id: string, lyrics: string) => request<{ id: string }>('PUT', `/songs/${encode(id)}/lyrics`, { lyrics }),

@@ -7,84 +7,64 @@ import {
   list_albums_of_artist,
   list_artists_in_genre,
   set_genre_description,
+  list_all_genres,
   list_genres_missing_description,
 } from './queries.js';
 
 export type DescriptionKind = 'genre' | 'artist' | 'song';
 
 const system_prompt = [
-  'You write short descriptions for a music information website.',
-  'Use simple, plain English that is easy to read. Avoid rare words and avoid em dashes.',
-  'Only state facts you are confident about. If you are unsure about a detail, leave it out and keep the text general.',
-  'Never invent awards, chart positions, dates, quotes or names.',
-  'Return only the description as plain text, with no title, no list and no markdown.',
+  'You write very short, iconic taglines for a music information website.',
+  'A tagline is one punchy line of at most 12 words that captures the feel or spirit of the subject.',
+  'It is not a definition, not a summary and not an explanation. Do not describe what the subject is or means.',
+  'Use simple, plain English. Avoid rare words and avoid em dashes.',
+  'Do not state facts, dates, awards or names you are not sure about. Evoke the mood instead.',
+  'Return only the tagline, as plain text on one line, with no quotes, no title, no list and no markdown.',
 ].join(' ');
 
-function clean(text: string, max: number): string {
-  const plain = text
+const tagline_max = 120;
+
+function clean(text: string): string {
+  const first_line = text.split('\n').map((line) => line.trim()).find(Boolean) ?? '';
+  const plain = first_line
     .replace(/[*_`#]/g, '')
-    .replace(/\s*[—–]\s*/g, ', ')
-    .replace(/\s+\n/g, '\n')
+    .replace(/\s*[\u2014\u2013]\s*/g, ', ')
+    .replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, '')
     .trim();
-  return plain.length > max ? plain.slice(0, max).replace(/\s+\S*$/, '').trim() : plain;
+  return plain.length > tagline_max ? plain.slice(0, tagline_max).replace(/\s+\S*$/, '').trim() : plain;
 }
 
-function describe_genre(id: string): { prompt: string; max: number } {
+function describe_genre(id: string): string {
   const genre = get_genre(id);
   if (!genre) throw new HttpError(404, 'genre not found');
-  const artists = list_artists_in_genre(id).slice(0, 8).map((artist) => artist.name);
-  return {
-    prompt: `Write 2 or 3 sentences describing the music genre "${genre.name}": its style, sound and where it comes from.${artists.length ? ` Artists saved under it on this site: ${artists.join(', ')}.` : ''}`,
-    max: 1000,
-  };
+  const artists = list_artists_in_genre(id).slice(0, 6).map((artist) => artist.name);
+  return `Write an iconic tagline for the music genre "${genre.name}".${artists.length ? ` Artists on this site in that genre: ${artists.join(', ')}.` : ''}`;
 }
 
-function describe_artist(id: string): { prompt: string; max: number } {
+function describe_artist(id: string): string {
   const artist = get_artist(id);
   if (!artist) throw new HttpError(404, 'artist not found');
   const genre = get_genre(artist.genre_id);
-  const albums = list_albums_of_artist(id).slice(0, 10).map((album) => (album.year ? `${album.title} (${album.year})` : album.title));
-  return {
-    prompt: [
-      `Write a short biography of the music artist "${artist.name}" in 3 or 4 sentences.`,
-      genre ? `Genre on this site: ${genre.name}.` : '',
-      artist.bio ? `Known facts from our database: ${artist.bio}` : '',
-      albums.length ? `Albums saved on this site: ${albums.join(', ')}.` : '',
-    ]
-      .filter(Boolean)
-      .join(' '),
-    max: 4000,
-  };
+  return `Write an iconic tagline for the music artist "${artist.name}".${genre ? ` Their genre on this site: ${genre.name}.` : ''}`;
 }
 
-function describe_song(id: string): { prompt: string; max: number } {
+function describe_song(id: string): string {
   const song = get_song_for_description(id);
   if (!song) throw new HttpError(404, 'song not found');
-  const details = [
-    song.album_title ? `Album: ${song.album_title}.` : '',
-    song.year ? `Year: ${song.year}.` : '',
-    song.writers ? `Writers: ${song.writers}.` : '',
-    song.producers ? `Producers: ${song.producers}.` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return {
-    prompt: `Write 2 or 3 sentences about the song "${song.title}" by ${song.artist_name}: what it sounds like and what it is about, if you know. ${details} Do not describe the lyrics line by line.`,
-    max: 2000,
-  };
+  return `Write an iconic tagline for the song "${song.title}" by ${song.artist_name}.${song.album_title ? ` Album: ${song.album_title}.` : ''}${song.year ? ` Year: ${song.year}.` : ''}`;
 }
 
 export async function generate_description(kind: DescriptionKind, id: string): Promise<string> {
-  const { prompt, max } = kind === 'genre' ? describe_genre(id) : kind === 'artist' ? describe_artist(id) : describe_song(id);
-  const text = clean(await generate_text(system_prompt, prompt), max);
+  const prompt = kind === 'genre' ? describe_genre(id) : kind === 'artist' ? describe_artist(id) : describe_song(id);
+  const text = clean(await generate_text(system_prompt, prompt));
   if (!text) throw new HttpError(502, 'the ai service returned no usable text. try again.');
   return text;
 }
 
-export async function fill_missing_genre_descriptions(): Promise<{ filled: number; failed: number }> {
+export async function fill_genre_descriptions(overwrite: boolean): Promise<{ filled: number; failed: number }> {
   let filled = 0;
   let failed = 0;
-  for (const genre of list_genres_missing_description()) {
+  for (const genre of overwrite ? list_all_genres() : list_genres_missing_description()) {
     try {
       set_genre_description(genre.id, await generate_description('genre', genre.id));
       filled += 1;

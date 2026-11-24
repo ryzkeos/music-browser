@@ -1,3 +1,4 @@
+import { ensure_song_description } from '../auto_description.js';
 import { ensure_lyrics } from '../auto_lyrics.js';
 import { send_json } from '../http_utils.js';
 import { get_album_or_404, get_artist_or_404, get_genre_or_404, get_song_or_404 } from '../lookup.js';
@@ -41,7 +42,8 @@ export function register_public_routes(router: Router): void {
 
   router.add('GET', '/api/songs/:id', async ({ req, res, params }) => {
     get_song_or_404(params.id!);
-    await ensure_lyrics(params.id!, req.socket.remoteAddress ?? 'unknown');
+    const ip = req.socket.remoteAddress ?? 'unknown';
+    await Promise.all([ensure_lyrics(params.id!, ip), ensure_song_description(params.id!, ip)]);
     const song = get_song_or_404(params.id!);
     const artist = get_artist_or_404(song.artist_id);
     const genre = get_genre_or_404(artist.genre_id);
