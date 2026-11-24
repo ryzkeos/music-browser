@@ -19,10 +19,10 @@ const genre_cols = 'id, name, description';
 const artist_cols = 'id, genre_id, name, bio, image_url';
 const album_cols = 'id, artist_id, title, year, cover_url';
 const song_summary_cols =
-  'id, artist_id, album_id, title, track_number, duration_seconds, year, writers, producers, description, (length(trim(lyrics)) > 0) AS has_lyrics';
+  'id, artist_id, album_id, title, track_number, duration_seconds, year, writers, producers, description, (length(trim(lyrics)) > 0) AS has_lyrics, (deezer_id IS NOT NULL) AS has_preview';
 
 function to_summary(row: Row): SongSummary {
-  return { ...(row as unknown as SongSummary), has_lyrics: Boolean(row.has_lyrics) };
+  return { ...(row as unknown as SongSummary), has_lyrics: Boolean(row.has_lyrics), has_preview: Boolean(row.has_preview) };
 }
 
 export type GenreListItem = Genre & { artist_count: number };
@@ -207,7 +207,9 @@ export function insert_song(song: Song): void {
 export function update_song(id: string, fields: Omit<Song, 'id' | 'artist_id' | 'lyrics' | 'mbid'>): void {
   exec(
     `UPDATE songs SET album_id = ?, title = ?, track_number = ?, duration_seconds = ?, year = ?, writers = ?, producers = ?, description = ?,
-       description_checked_at = ?
+       description_checked_at = ?,
+       deezer_id = CASE WHEN title = ? THEN deezer_id ELSE NULL END,
+       deezer_checked_at = CASE WHEN title = ? THEN deezer_checked_at ELSE NULL END
      WHERE id = ?`,
     fields.album_id,
     fields.title,
@@ -218,8 +220,23 @@ export function update_song(id: string, fields: Omit<Song, 'id' | 'artist_id' | 
     fields.producers,
     fields.description,
     new Date().toISOString(),
+    fields.title,
+    fields.title,
     id,
   );
+}
+
+export function needs_preview_lookup(id: string): boolean {
+  const row = one<{ needs: number }>('SELECT (deezer_checked_at IS NULL) AS needs FROM songs WHERE id = ?', id);
+  return Boolean(row?.needs);
+}
+
+export function set_song_deezer_id(id: string, deezer_id: string | null): void {
+  exec('UPDATE songs SET deezer_id = ?, deezer_checked_at = ? WHERE id = ?', deezer_id, new Date().toISOString(), id);
+}
+
+export function get_song_deezer_id(id: string): string | null {
+  return one<{ deezer_id: string | null }>('SELECT deezer_id FROM songs WHERE id = ?', id)?.deezer_id ?? null;
 }
 
 export function set_song_description(id: string, description: string): void {

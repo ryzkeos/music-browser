@@ -32,6 +32,7 @@ export interface SongSummary {
   producers: string;
   description: string;
   has_lyrics: boolean;
+  has_preview: boolean;
 }
 
 export type GenreListItem = Genre & { artist_count: number };

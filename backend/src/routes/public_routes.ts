@@ -1,8 +1,13 @@
 import { ensure_song_description } from '../auto_description.js';
+import { ensure_song_preview } from '../auto_preview.js';
+import { get_preview_url } from '../deezer.js';
+import { create_rate_limiter } from '../rate_limit.js';
+import { config } from '../config.js';
 import { ensure_lyrics } from '../auto_lyrics.js';
-import { send_json } from '../http_utils.js';
+import { HttpError, send_json } from '../http_utils.js';
 import { get_album_or_404, get_artist_or_404, get_genre_or_404, get_song_or_404 } from '../lookup.js';
 import {
+  get_song_deezer_id,
   get_song_lyrics,
   list_albums_by_title,
   list_albums_of_artist,
@@ -43,12 +48,26 @@ export function register_public_routes(router: Router): void {
   router.add('GET', '/api/songs/:id', async ({ req, res, params }) => {
     get_song_or_404(params.id!);
     const ip = req.socket.remoteAddress ?? 'unknown';
-    await Promise.all([ensure_lyrics(params.id!, ip), ensure_song_description(params.id!, ip)]);
+    await Promise.all([ensure_lyrics(params.id!, ip), ensure_song_description(params.id!, ip), ensure_song_preview(params.id!, ip)]);
     const song = get_song_or_404(params.id!);
     const artist = get_artist_or_404(song.artist_id);
     const genre = get_genre_or_404(artist.genre_id);
     const album = song.album_id ? get_album_or_404(song.album_id) : null;
     send_json(res, 200, { song, artist, genre, album, artist_albums: list_albums_by_title(artist.id) });
+  });
+
+  const preview_limiter = create_rate_limiter(60, config.lyrics_lookups_window_ms);
+
+  router.add('GET', '/api/songs/:id/preview', async ({ req, res, params }) => {
+    const song = get_song_or_404(params.id!);
+    const track_id = get_song_deezer_id(song.id);
+    if (!track_id) throw new HttpError(404, 'no preview for this song');
+    const ip = req.socket.remoteAddress ?? 'unknown';
+    if (!preview_limiter.is_allowed(ip)) throw new HttpError(429, 'too many preview requests. try again later.');
+    preview_limiter.record(ip);
+    const url = await get_preview_url(track_id);
+    if (!url) throw new HttpError(404, 'no preview for this song');
+    send_json(res, 200, { url });
   });
 
   router.add('GET', '/api/songs/:id/lyrics', async ({ req, res, params }) => {

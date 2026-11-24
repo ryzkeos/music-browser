@@ -50,6 +50,8 @@ Importing: log in as admin, open Import, search an artist and import. It adds th
 
 Artist images: set `THEAUDIODB_API_KEY` and `FANART_API_KEY` in `backend/.env` (free keys from theaudiodb.com and fanart.tv). Images are looked up in that order by MusicBrainz id, then on Deezer by exact name, which needs no key. New imports get an image automatically. On the Import page, Fetch Missing Artist Images fills the rest, 40 artists per press. Images are linked from those sites, not copied.
 
+Song previews: when a song is first opened, the server looks for it on Deezer (exact artist and title match, no key needed) and remembers the track id. A Play 30 Second Preview button then appears on the song page. The audio link is fetched fresh each time because Deezer links expire. Previews are only 30 seconds. If you rename a song, it is looked up again.
+
 AI descriptions: they are short iconic taglines, not definitions. When someone opens a song with no description, the server writes one and saves it, and it shows below the information table. A tagline you cleared by hand is not rewritten. Set `AI_PROVIDER=gemini`, `AI_MODEL` and `AI_API_KEY` in `backend/.env`. Admins get a Write With AI button in the genre, artist and song edit forms. It fills the text box and nothing is saved until you press save, because AI can be wrong. New genres created by an import get a description automatically, and on the Import page Write Missing Genre Taglines fills empty ones while Rewrite All Genre Taglines replaces every genre description.
 
 Top artists: on the Import page, Import Top 20 Artists adds the 20 most listened artists that are not saved yet. Ranking comes from ListenBrainz because MusicBrainz has no popularity ranking. It runs in the background and can take an hour or more.
@@ -73,6 +75,7 @@ Published: November 2026
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
+- v0.14: 30 second song previews from Deezer on the song page
 - v0.13: AI text is now a short iconic tagline, song taglines are written when a song is first opened, admin buttons centered in page headers, descriptions cut at two lines
 - v0.12: artist images from TheAudioDB, Fanart.tv then Deezer, and Write With AI (Gemini) for genre, artist and song descriptions
 - v0.11: Import Top 20 Artists (ranked by ListenBrainz, skips saved ones) with a stop button, and lyrics fetched from LRCLIB and saved the first time a song is opened

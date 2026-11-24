@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { StackTrail } from '../components/stack_trail';
 import { FormModal } from '../components/form_modal';
+import { PreviewPlayer } from '../components/preview_player';
 import { EditIcon, TrashIcon } from '../components/icons';
 import { PageHead } from '../components/page_head';
 import { DetailSkeleton } from '../components/skeleton';
@@ -102,6 +103,8 @@ export function SongPage() {
                 </p>
               )}
             </section>
+
+            {song.has_preview && <PreviewPlayer key={song.id} song_id={song.id} />}
 
             <div className="page_actions">
               {song.has_lyrics || is_admin ? (

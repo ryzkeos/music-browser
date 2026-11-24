@@ -22,6 +22,8 @@ Things other agents should reuse instead of recreating.
 - `musicbrainz.ts`: mb_get is the only function that calls MusicBrainz. It sends the User-Agent, keeps 1 request per second in one queue and retries 503. Never call MusicBrainz anywhere else
 - `import_service.ts`: search_artists, start_import and in-memory import jobs. Imported records carry an `mbid` so re-imports skip what exists
 - `ai.ts`: generate_text is the only call to the AI provider. `descriptions.ts` builds the prompts for genre, artist and song text. Add new description kinds there
+- `deezer.ts`: find_track_id and get_preview_url are the only Deezer track calls. `auto_preview.ts` saves the track id on first open (`songs.deezer_id`). Never store the preview url, it expires
+- `components/preview_player.tsx`: the 30 second player on the song page
 - `auto_description.ts`: ensure_song_description runs on song reads and saves a tagline once, tracked by `songs.description_checked_at`
 - `artist_images.ts`: find_artist_image tries TheAudioDB, Fanart.tv then Deezer. Never call those anywhere else
 - `components/form_modal.tsx`: optional `generate` prop adds a Write With AI button under one field

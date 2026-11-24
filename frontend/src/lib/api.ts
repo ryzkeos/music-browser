@@ -100,6 +100,7 @@ export const api = {
   get_artist: (id: string) => request<ArtistDetail>('GET', `/artists/${encode(id)}`),
   get_album: (id: string) => request<AlbumDetail>('GET', `/albums/${encode(id)}`),
   get_song: (id: string) => request<SongDetail>('GET', `/songs/${encode(id)}`),
+  get_preview: (id: string) => request<{ url: string }>('GET', `/songs/${encode(id)}/preview`),
   get_lyrics: (id: string) => request<LyricsDetail>('GET', `/songs/${encode(id)}/lyrics`),
 
   search: (query: string, type: SearchType | '') => {
