@@ -49,7 +49,9 @@ async function send_once(url: string): Promise<Response> {
       },
       signal: AbortSignal.timeout(request_timeout_ms),
     });
-  } catch {
+  } catch (error) {
+    const cause = error instanceof Error ? (error.cause ?? error) : error;
+    console.error('lrclib request failed:', cause);
     throw new HttpError(502, 'could not reach the lyrics service');
   }
 }

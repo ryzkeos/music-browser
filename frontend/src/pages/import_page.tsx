@@ -144,7 +144,7 @@ export function ImportPage() {
     <>
       <PageHead
         title="Import From MusicBrainz"
-        subtitle="Search an artist, then import their genre, albums, songs and credits. Lyrics are not included."
+        subtitle="Search an artist, then import their genre, albums, songs and credits. Lyrics are imported separately from each song's lyrics page."
       />
 
       <form className="import_search" role="search" onSubmit={handle_search}>
