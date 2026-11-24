@@ -37,15 +37,15 @@ function paint(context: CanvasRenderingContext2D, width: number, height: number)
   const size = Math.max(width, height);
 
   const base = context.createLinearGradient(0, 0, width, height);
-  base.addColorStop(0, '#0b0b0e');
-  base.addColorStop(0.55, '#060608');
-  base.addColorStop(1, '#0d0c11');
+  base.addColorStop(0, '#030304');
+  base.addColorStop(0.55, '#010101');
+  base.addColorStop(1, '#040405');
   context.fillStyle = base;
   context.fillRect(0, 0, width, height);
 
   for (let index = 0; index < 46; index += 1) {
-    const tone = 18 + Math.floor(random() * 26);
-    context.fillStyle = `rgba(${tone}, ${tone}, ${tone + 6}, ${0.1 + random() * 0.22})`;
+    const tone = 6 + Math.floor(random() * 14);
+    context.fillStyle = `rgba(${tone}, ${tone}, ${tone + 6}, ${0.08 + random() * 0.18})`;
     jagged_shape(context, random, random() * width, random() * height, size * (0.05 + random() * 0.22));
     context.fill();
   }
@@ -55,7 +55,7 @@ function paint(context: CanvasRenderingContext2D, width: number, height: number)
     let x = random() * width;
     let y = random() * height;
     const light = random() > 0.5;
-    context.strokeStyle = light ? `rgba(200, 200, 215, ${0.015 + random() * 0.04})` : `rgba(0, 0, 0, ${0.2 + random() * 0.3})`;
+    context.strokeStyle = light ? `rgba(200, 200, 215, ${0.01 + random() * 0.025})` : `rgba(0, 0, 0, ${0.2 + random() * 0.3})`;
     context.lineWidth = 0.5 + random() * 2.2;
     context.beginPath();
     context.moveTo(x, y);
@@ -70,7 +70,7 @@ function paint(context: CanvasRenderingContext2D, width: number, height: number)
 
   const vignette = context.createRadialGradient(width / 2, height / 2, size * 0.1, width / 2, height / 2, size * 0.75);
   vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  vignette.addColorStop(1, 'rgba(0, 0, 0, 0.7)');
+  vignette.addColorStop(1, 'rgba(0, 0, 0, 0.85)');
   context.fillStyle = vignette;
   context.fillRect(0, 0, width, height);
 
@@ -81,7 +81,7 @@ function paint(context: CanvasRenderingContext2D, width: number, height: number)
     grain.data[offset] = value;
     grain.data[offset + 1] = value;
     grain.data[offset + 2] = value;
-    grain.data[offset + 3] = 7 + Math.floor(random() * 12);
+    grain.data[offset + 3] = 5 + Math.floor(random() * 8);
   }
   const tile = document.createElement('canvas');
   tile.width = grain_size;
@@ -102,19 +102,64 @@ export function CoverCanvas() {
     const context = canvas?.getContext('2d');
     if (!canvas || !context) return;
 
+    const motion_query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const texture = document.createElement('canvas');
+    let width = 0;
+    let height = 0;
+    let frame_id = 0;
+
+    const draw = (time: number) => {
+      context.clearRect(0, 0, width, height);
+      context.drawImage(texture, 0, 0, width, height);
+      context.fillStyle = '#d8d8e4';
+      const count = Math.max(12, Math.floor(width / 32));
+      const slot = width / count;
+      const bar_width = slot * 0.55;
+      for (let index = 0; index < count; index += 1) {
+        const wave = Math.abs(Math.sin(time / 800 + index * 0.55) * Math.sin(time / 2100 + index * 0.21));
+        const bar_height = height * (0.1 + 0.3 * wave);
+        context.globalAlpha = 0.05 + 0.16 * wave;
+        context.fillRect(index * slot + (slot - bar_width) / 2, height - bar_height, bar_width, bar_height);
+      }
+      context.globalAlpha = 1;
+    };
+
+    const loop = (time: number) => {
+      draw(time);
+      frame_id = window.requestAnimationFrame(loop);
+    };
+
+    const start = () => {
+      window.cancelAnimationFrame(frame_id);
+      if (!motion_query.matches) frame_id = window.requestAnimationFrame(loop);
+      else draw(0);
+    };
+
     const resize = () => {
       const ratio = window.devicePixelRatio || 1;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
       canvas.width = Math.floor(width * ratio);
       canvas.height = Math.floor(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      paint(context, width, height);
+      texture.width = Math.floor(width * ratio);
+      texture.height = Math.floor(height * ratio);
+      const texture_context = texture.getContext('2d');
+      if (texture_context) {
+        texture_context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        paint(texture_context, width, height);
+      }
+      start();
     };
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    return () => observer.disconnect();
+    motion_query.addEventListener('change', start);
+    return () => {
+      window.cancelAnimationFrame(frame_id);
+      observer.disconnect();
+      motion_query.removeEventListener('change', start);
+    };
   }, []);
 
   return <canvas ref={canvas_ref} className="cover_canvas" aria-hidden="true" />;
