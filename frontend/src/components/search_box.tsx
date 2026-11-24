@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { SearchIcon } from './icons';
 
 export function SearchBox() {
   const navigate = useNavigate();
@@ -26,8 +27,8 @@ export function SearchBox() {
         aria-label="Search genres, artists, albums and songs"
         onChange={(event) => set_value(event.target.value)}
       />
-      <button type="submit" className="button" disabled={value.trim().length < 2}>
-        Search
+      <button type="submit" className="search_submit" aria-label="Search" disabled={value.trim().length < 2}>
+        <SearchIcon />
       </button>
     </form>
   );

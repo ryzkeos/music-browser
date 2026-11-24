@@ -41,6 +41,8 @@ Things other agents should reuse instead of recreating.
 - `components/image_field.tsx`: file upload field used by form_modal for field type `image`
 - `components/stack_trail.tsx`: flat full width row, no background. StackTrail takes `levels` ({ label, to? }, last one is current). Use it on every browse page. Max depth is 5
 - `components/browse_layout.tsx`: stack_depth() maps routes to levels and picks the slide direction
+- `lib/wall_texture.ts`: paint_wall draws the dark wall texture. Used by `components/wall_background.tsx` (fixed behind every page in browse_layout) and `components/cover_canvas.tsx`
+- `components/account_menu.tsx`: header dropdown with Import, Users and Log Out. Add new account links here
 - `components/search_box.tsx`, `pages/search_page.tsx`
 - `components/modal.tsx`: focus trapped dialog base
 - `components/entity_card.tsx`, `song_row.tsx`, `page_head.tsx`, `breadcrumbs.tsx`, `empty_state.tsx`, `async_view.tsx`, `skeleton.tsx`

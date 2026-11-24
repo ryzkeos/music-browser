@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { AppHeader } from './app_header';
+import { WallBackground } from './wall_background';
 
 function stack_depth(pathname: string): number {
   if (pathname === '/browse') return 1;
@@ -28,6 +29,7 @@ export function BrowseLayout() {
 
   return (
     <div className="app_shell">
+      <WallBackground />
       <a className="skip_link" href="#main">
         Skip to Content
       </a>

@@ -3,7 +3,7 @@ import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { use_busy } from '../hooks/use_busy';
 import { error_message } from '../lib/api';
-import { LogoutIcon } from './icons';
+import { AccountMenu } from './account_menu';
 import { SearchBox } from './search_box';
 
 export function AppHeader() {
@@ -29,31 +29,10 @@ export function AppHeader() {
         </Link>
         <SearchBox />
         <div className="header_actions">
-          {user && (
-            <>
-              <span className="header_email" title={user.email}>
-                {user.email}
-              </span>
-              <span className="badge">{is_admin ? 'Admin' : 'User'}</span>
-              {is_admin && (
-                <>
-                  <Link to="/import" className="button">
-                    Import
-                  </Link>
-                  <Link to="/users" className="button">
-                    Users
-                  </Link>
-                </>
-              )}
-              <button type="button" className="button" onClick={handle_logout} disabled={is_busy}>
-                <LogoutIcon />
-                {is_busy ? 'Logging Out…' : 'Log Out'}
-              </button>
-            </>
-          )}
+          {user && <AccountMenu user={user} is_admin={is_admin} is_busy={is_busy} on_logout={handle_logout} />}
           {!user && is_ready && (
             <>
-              <Link to="/login" className="button">
+              <Link to="/login" className="button button_quiet">
                 Log In
               </Link>
               <Link to="/signup" className="button button_primary">
