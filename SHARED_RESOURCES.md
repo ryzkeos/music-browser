@@ -21,6 +21,9 @@ Things other agents should reuse instead of recreating.
 - `routes/user_routes.ts`: admin only list, role change and delete for users
 - `musicbrainz.ts`: mb_get is the only function that calls MusicBrainz. It sends the User-Agent, keeps 1 request per second in one queue and retries 503. Never call MusicBrainz anywhere else
 - `import_service.ts`: search_artists, start_import and in-memory import jobs. Imported records carry an `mbid` so re-imports skip what exists
+- `ai.ts`: generate_text is the only call to the AI provider. `descriptions.ts` builds the prompts for genre, artist and song text. Add new description kinds there
+- `artist_images.ts`: find_artist_image tries TheAudioDB, Fanart.tv then Deezer. Never call those anywhere else
+- `components/form_modal.tsx`: optional `generate` prop adds a Write With AI button under one field
 - `listenbrainz.ts`: fetch_top_artists, the only call to ListenBrainz
 - `auto_lyrics.ts`: ensure_lyrics runs on song and lyrics reads. Saves results and uses `songs.lyrics_checked_at` so a song is looked up once
 - `lrclib.ts`: find_lyrics is the only function that calls LRCLIB. One queue, User-Agent, retries 429 once. It never saves; the admin reviews and saves through the lyrics route

@@ -70,6 +70,32 @@ export function get_artist(id: string): Artist | undefined {
   return one(`SELECT ${artist_cols} FROM artists WHERE id = ?`, id);
 }
 
+export function set_artist_image(id: string, image_url: string): void {
+  exec('UPDATE artists SET image_url = ? WHERE id = ?', image_url, id);
+}
+
+export function list_artists_missing_image(): { id: string; name: string; mbid: string | null }[] {
+  return all("SELECT id, name, mbid FROM artists WHERE image_url = '' ORDER BY name COLLATE NOCASE");
+}
+
+export function list_genres_missing_description(): Genre[] {
+  return all(`SELECT ${genre_cols} FROM genres WHERE length(trim(description)) = 0 ORDER BY name COLLATE NOCASE`);
+}
+
+export function set_genre_description(id: string, description: string): void {
+  exec('UPDATE genres SET description = ? WHERE id = ?', description, id);
+}
+
+export function get_song_for_description(id: string):
+  | { title: string; year: number | null; writers: string; producers: string; artist_name: string; album_title: string | null }
+  | undefined {
+  return one(
+    `SELECT s.title, s.year, s.writers, s.producers, a.name AS artist_name, b.title AS album_title
+     FROM songs s JOIN artists a ON a.id = s.artist_id LEFT JOIN albums b ON b.id = s.album_id WHERE s.id = ?`,
+    id,
+  );
+}
+
 export function find_artist_by_mbid(mbid: string): Artist | undefined {
   return one(`SELECT ${artist_cols} FROM artists WHERE mbid = ?`, mbid);
 }

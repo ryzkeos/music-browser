@@ -48,6 +48,10 @@ Open http://localhost:5173. Anyone can browse. Visitors can sign up with an emai
 
 Importing: log in as admin, open Import, search an artist and import. It adds the genre, albums, songs, credits and cover links from MusicBrainz, about one request per second, so large artists take a minute or more. Data is from MusicBrainz and cover images from the Cover Art Archive.
 
+Artist images: set `THEAUDIODB_API_KEY` and `FANART_API_KEY` in `backend/.env` (free keys from theaudiodb.com and fanart.tv). Images are looked up in that order by MusicBrainz id, then on Deezer by exact name, which needs no key. New imports get an image automatically. On the Import page, Fetch Missing Artist Images fills the rest, 40 artists per press. Images are linked from those sites, not copied.
+
+AI descriptions: set `AI_PROVIDER=gemini`, `AI_MODEL` and `AI_API_KEY` in `backend/.env`. Admins get a Write With AI button in the genre, artist and song edit forms. It fills the text box and nothing is saved until you press save, because AI can be wrong. New genres created by an import get a description automatically, and Write Missing Genre Descriptions on the Import page fills the older ones.
+
 Top artists: on the Import page, Import Top 20 Artists adds the 20 most listened artists that are not saved yet. Ranking comes from ListenBrainz because MusicBrainz has no popularity ranking. It runs in the background and can take an hour or more.
 
 Lyrics: the first time anyone opens a song that has no lyrics, the server looks them up on LRCLIB and saves what it finds. A song with no match is checked only once. This means visitors can trigger outside requests (limited to 30 per 10 minutes per address), so it is meant for personal use. Admins can also press Import Lyrics on a song's lyrics page to load a match into the editor. It looks the song up on LRCLIB (lrclib.net) by title, artist, album and length and opens the result in the editor for review. Nothing is saved until you press Save Lyrics. Most lyrics are copyrighted, so only keep ones you have the right to show. LRCLIB is not asked for more than about one request per second.
@@ -69,6 +73,7 @@ Published: November 2026
 - v0.6: admin import of artists, albums, songs and credits from MusicBrainz
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
+- v0.12: artist images from TheAudioDB, Fanart.tv then Deezer, and Write With AI (Gemini) for genre, artist and song descriptions
 - v0.11: Import Top 20 Artists (ranked by ListenBrainz, skips saved ones) with a stop button, and lyrics fetched from LRCLIB and saved the first time a song is opened
 - v0.10: dark wall background on every page, simpler header with an account menu, softer cards and spacing
 - v0.9.1: fix import and lyrics failing with ETIMEDOUT on slow connections

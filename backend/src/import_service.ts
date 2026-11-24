@@ -11,6 +11,9 @@ import {
   type MbTrack,
 } from './musicbrainz.js';
 import { transaction } from './database.js';
+import { is_ai_configured } from './ai.js';
+import { find_artist_image } from './artist_images.js';
+import { generate_description } from './descriptions.js';
 import { fetch_top_artists } from './listenbrainz.js';
 import {
   find_album_for_import,
@@ -21,6 +24,7 @@ import {
   insert_artist,
   insert_genre,
   insert_song,
+  set_genre_description,
 } from './queries.js';
 import type { Album, Artist, Genre, Song } from './types.js';
 
@@ -347,13 +351,20 @@ async function ensure_artist(mbid: string, genre_id: string | undefined): Promis
     genre_id: genre.id,
     name: clip(mb_artist.name, 120),
     bio: build_bio(mb_artist),
-    image_url: '',
+    image_url: (await find_artist_image(clip(mb_artist.name, 120), mbid)) ?? '',
     mbid,
   };
   transaction(() => {
     if (created) insert_genre(genre);
     insert_artist(artist);
   });
+  if (created && is_ai_configured()) {
+    try {
+      set_genre_description(genre.id, await generate_description('genre', genre.id));
+    } catch (error) {
+      console.error('genre description failed:', error instanceof Error ? error.message : error);
+    }
+  }
   return artist;
 }
 

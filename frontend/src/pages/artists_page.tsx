@@ -97,6 +97,9 @@ export function ArtistsPage() {
                   state.reload();
                 }}
                 on_close={() => set_dialog(null)}
+                generate={
+                  dialog.artist ? { field: 'bio', run: async () => (await api.describe_with_ai('artist', dialog.artist!.id)).text } : undefined
+                }
               />
             )}
           </>

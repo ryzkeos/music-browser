@@ -123,6 +123,7 @@ export function SongPage() {
                   state.reload();
                 }}
                 on_close={() => set_is_editing(false)}
+                generate={{ field: 'description', run: async () => (await api.describe_with_ai('song', song.id)).text }}
               />
             )}
           </>

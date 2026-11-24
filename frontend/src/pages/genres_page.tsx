@@ -86,6 +86,9 @@ export function GenresPage() {
             state.reload();
           }}
           on_close={() => set_dialog(null)}
+          generate={
+            dialog.genre ? { field: 'description', run: async () => (await api.describe_with_ai('genre', dialog.genre!.id)).text } : undefined
+          }
         />
       )}
     </>

@@ -71,6 +71,7 @@ export function ImportPage() {
   const [job, set_job] = useState<ImportJob | null>(null);
   const [is_starting, set_is_starting] = useState(false);
   const [is_stopping, set_is_stopping] = useState(false);
+  const [tool, set_tool] = useState<'images' | 'genres' | null>(null);
   const select_id = useId();
   use_document_title('Import');
 
@@ -157,6 +158,34 @@ export function ImportPage() {
     }
   };
 
+  const handle_images = async () => {
+    if (tool) return;
+    set_tool('images');
+    try {
+      const result = await api.fill_artist_images();
+      const more = result.remaining > 0 ? ` ${plural(result.remaining, 'artist')} left, press again.` : '';
+      notify(`Found ${plural(result.filled, 'image')} for ${plural(result.checked, 'artist')}.${more}`, result.filled > 0 ? 'success' : 'info');
+    } catch (error) {
+      notify(error_message(error), 'error');
+    } finally {
+      set_tool(null);
+    }
+  };
+
+  const handle_genres = async () => {
+    if (tool) return;
+    set_tool('genres');
+    try {
+      const result = await api.fill_genre_descriptions();
+      const failed = result.failed > 0 ? ` ${plural(result.failed, 'genre')} failed.` : '';
+      notify(`Wrote ${plural(result.filled, 'genre description')}.${failed}`, result.filled > 0 ? 'success' : 'info');
+    } catch (error) {
+      notify(error_message(error), 'error');
+    } finally {
+      set_tool(null);
+    }
+  };
+
   const handle_stop = async () => {
     if (!job || is_stopping) return;
     set_is_stopping(true);
@@ -185,6 +214,14 @@ export function ImportPage() {
           <button type="button" className="button button_primary" disabled={is_starting || is_running} onClick={() => void handle_top()}>
             {is_starting && <span className="spinner" aria-hidden="true" />}
             Import Top 20 Artists
+          </button>
+          <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_images()}>
+            {tool === 'images' && <span className="spinner" aria-hidden="true" />}
+            Fetch Missing Artist Images
+          </button>
+          <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_genres()}>
+            {tool === 'genres' && <span className="spinner" aria-hidden="true" />}
+            Write Missing Genre Descriptions
           </button>
         </div>
       </section>

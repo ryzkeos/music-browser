@@ -1499,3 +1499,20 @@ a.stack_chip:hover {
   padding-left: var(--space_5);
   overflow-wrap: anywhere;
 }
+
+.field_tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space_2) var(--space_3);
+  margin-top: calc(var(--space_2) * -1);
+  margin-bottom: var(--space_4);
+}
+
+.field_tools .field_hint {
+  margin-top: 0;
+}
+
+.field_tools .form_error {
+  flex-basis: 100%;
+}

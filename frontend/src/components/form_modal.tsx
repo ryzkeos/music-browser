@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { Fragment, useId, useState, type FormEvent } from 'react';
 import { error_message } from '../lib/api';
 import type { FieldDef, FormValues } from '../lib/forms';
 import { ChevronDownIcon } from './icons';
@@ -12,6 +12,7 @@ interface FormModalProps {
   submit_label: string;
   on_submit: (values: FormValues) => Promise<void>;
   on_close: () => void;
+  generate?: { field: string; run: () => Promise<string> };
 }
 
 interface FieldProps {
@@ -90,13 +91,29 @@ function Field({ field, value, error, form_id, is_first, on_change, on_busy_chan
   );
 }
 
-export function FormModal({ title, fields, initial, submit_label, on_submit, on_close }: FormModalProps) {
+export function FormModal({ title, fields, initial, submit_label, on_submit, on_close, generate }: FormModalProps) {
   const form_id = useId();
   const [values, set_values] = useState<FormValues>(() => ({ ...initial }));
   const [field_errors, set_field_errors] = useState<Record<string, string>>({});
   const [form_error, set_form_error] = useState<string | null>(null);
   const [is_submitting, set_is_submitting] = useState(false);
   const [is_uploading, set_is_uploading] = useState(false);
+  const [is_generating, set_is_generating] = useState(false);
+  const [generate_error, set_generate_error] = useState<string | null>(null);
+
+  const handle_generate = async () => {
+    if (!generate || is_generating) return;
+    set_is_generating(true);
+    set_generate_error(null);
+    try {
+      const text = await generate.run();
+      set_values((current) => ({ ...current, [generate.field]: text }));
+    } catch (error) {
+      set_generate_error(error_message(error));
+    } finally {
+      set_is_generating(false);
+    }
+  };
 
   const handle_submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -123,16 +140,31 @@ export function FormModal({ title, fields, initial, submit_label, on_submit, on_
     <Modal title={title} on_close={on_close}>
       <form noValidate onSubmit={handle_submit} aria-busy={is_submitting}>
         {fields.map((field, index) => (
-          <Field
-            key={field.name}
-            field={field}
-            value={values[field.name] ?? ''}
-            error={field_errors[field.name]}
-            form_id={form_id}
-            is_first={index === 0}
-            on_change={(value) => set_values((current) => ({ ...current, [field.name]: value }))}
-            on_busy_change={set_is_uploading}
-          />
+          <Fragment key={field.name}>
+            <Field
+              field={field}
+              value={values[field.name] ?? ''}
+              error={field_errors[field.name]}
+              form_id={form_id}
+              is_first={index === 0}
+              on_change={(value) => set_values((current) => ({ ...current, [field.name]: value }))}
+              on_busy_change={set_is_uploading}
+            />
+            {generate?.field === field.name && (
+              <div className="field_tools">
+                <button type="button" className="button" onClick={() => void handle_generate()} disabled={is_generating || is_submitting}>
+                  {is_generating && <span className="spinner" aria-hidden="true" />}
+                  {is_generating ? 'Writing…' : 'Write With AI'}
+                </button>
+                <span className="field_hint">Review the text before saving. AI can make mistakes.</span>
+                {generate_error && (
+                  <p role="alert" className="form_error">
+                    {generate_error}
+                  </p>
+                )}
+              </div>
+            )}
+          </Fragment>
         ))}
         {form_error && (
           <p role="alert" className="form_error">

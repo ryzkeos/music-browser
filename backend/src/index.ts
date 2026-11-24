@@ -10,6 +10,7 @@ import {
   send_json,
   set_security_headers,
 } from './http_utils.js';
+import { register_ai_routes } from './routes/ai_routes.js';
 import { register_admin_routes } from './routes/admin_routes.js';
 import { register_auth_routes } from './routes/auth_routes.js';
 import { register_import_routes } from './routes/import_routes.js';
@@ -33,6 +34,7 @@ register_admin_routes(router);
 register_upload_routes(router);
 register_user_routes(router);
 register_import_routes(router);
+register_ai_routes(router);
 
 async function handle_api(req: IncomingMessage, res: ServerResponse, pathname: string): Promise<void> {
   const match = router.find(req.method ?? 'GET', pathname);
