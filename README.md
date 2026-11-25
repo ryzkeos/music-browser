@@ -76,6 +76,7 @@ Published: November 2026
 - v0.7: data moved from a JSON file to SQLite, with automatic migration of old data
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
 - v0.18: stack trail is a bar under the header with equal 20% slots centered on screen, level count text removed, and a back arrow beside page titles
+- v0.19: stack trail starts at the left with levels side by side (max 20% each), back arrow moved into the left page margin
 - v0.17: cleaner login and sign up page: no duplicate top tabs, centered title and text, password rules help icon, errors only under the field they belong to
 - v0.16: stack trail reads left to right, is centered across the full screen width, chips are at most 20% of the screen wide, and it scrolls sideways on small screens
 - v0.15: text casing rule (one or two sentences in Title Case, three or more in sentence case), backend on port 4001, frontend on port 6001, both on 0.0.0.0

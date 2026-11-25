@@ -48,3 +48,13 @@
   --header_height: 3.5rem;
   --page_width: 64rem;
 }
+
+:root {
+  --page_pad: var(--space_4);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page_pad: var(--space_6);
+  }
+}

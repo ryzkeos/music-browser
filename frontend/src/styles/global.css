@@ -408,18 +408,12 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: var(--space_6);
-  --page_pad: var(--space_4);
   position: relative;
   max-width: var(--page_width);
   margin: 0 auto;
   padding: var(--space_3) var(--page_pad) var(--space_7);
 }
 
-@media (min-width: 48rem) {
-  .page {
-    --page_pad: var(--space_6);
-  }
-}
 
 .section {
   display: flex;
@@ -1237,6 +1231,8 @@ textarea {
 }
 
 .stack_scroller {
+  padding-inline: calc(max(0px, (100cqw - var(--page_width)) / 2) + var(--page_pad));
+  scroll-padding-inline: calc(max(0px, (100cqw - var(--page_width)) / 2) + var(--page_pad));
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -1253,29 +1249,29 @@ textarea {
   flex-direction: row;
   align-items: stretch;
   width: max-content;
-  margin-inline: auto;
+  margin: 0;
 }
 
 .stack_item {
   position: relative;
   display: flex;
-  flex: 0 0 max(20cqw, 7rem);
+  flex: none;
   align-items: center;
-  justify-content: center;
   min-width: 0;
-  scroll-snap-align: center;
+  max-width: max(20cqw, 7rem);
+  padding-right: 1.5rem;
+  scroll-snap-align: start;
 }
 
 .stack_chip {
   display: block;
-  max-width: calc(100% - 1.75rem);
+  min-width: 0;
   min-height: 2.75rem;
-  padding: 0 var(--space_2);
+  padding: 0 var(--space_1);
   overflow: hidden;
   color: var(--text_muted);
   font-size: var(--text_sm);
   line-height: 2.75rem;
-  text-align: center;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1304,24 +1300,34 @@ a.stack_chip:hover {
   transform: translateY(-50%);
 }
 
-.page_title_row {
+.page_head_block {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--space_2);
-  min-width: 0;
+  flex-direction: column;
+  gap: var(--space_1);
 }
 
 .page_back {
   display: inline-flex;
-  flex: none;
   align-items: center;
   justify-content: center;
+  align-self: flex-start;
   width: 2.5rem;
   height: 2.5rem;
   margin-left: calc(var(--space_2) * -1);
   border-radius: 50%;
   color: var(--text_muted);
   transition: color 0.15s, background-color 0.15s;
+}
+
+@media (min-width: 72rem) {
+  .page_back {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    margin: 0 var(--space_2) 0 0;
+    transform: translateY(-50%);
+  }
 }
 
 .page_back:hover {

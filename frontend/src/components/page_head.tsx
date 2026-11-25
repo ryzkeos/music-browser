@@ -17,8 +17,14 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
   const parent = use_stack_parent();
 
   return (
-    <div className="page_head">
-      <div className="page_head_main">
+    <div className="page_head_block">
+      {parent?.to && (
+        <Link to={parent.to} className="page_back" aria-label={`Back to ${parent.label}`} title={`Back to ${parent.label}`}>
+          <ArrowLeftIcon />
+        </Link>
+      )}
+      <div className="page_head">
+        <div className="page_head_main">
         {image_url !== undefined && (
           <div className="page_head_media">
             {show_image ? (
@@ -31,14 +37,7 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
           </div>
         )}
         <div className="page_head_text">
-          <div className="page_title_row">
-            {parent?.to && (
-              <Link to={parent.to} className="page_back" aria-label={`Back to ${parent.label}`} title={`Back to ${parent.label}`}>
-                <ArrowLeftIcon />
-              </Link>
-            )}
-            <h1>{title}</h1>
-          </div>
+          <h1>{title}</h1>
           {subtitle && (
             <p className="page_subtitle" title={format_text(subtitle)}>
               {format_text(subtitle)}
@@ -47,6 +46,7 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
         </div>
       </div>
       {actions && <div className="page_actions">{actions}</div>}
+      </div>
     </div>
   );
 }
