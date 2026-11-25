@@ -24,6 +24,7 @@ Things other agents should reuse instead of recreating.
 - `ai.ts`: generate_text is the only call to the AI provider. `descriptions.ts` builds the prompts for genre, artist and song text. Add new description kinds there
 - `deezer.ts`: find_track_id and get_preview_url are the only Deezer track calls. `auto_preview.ts` saves the track id on first open (`songs.deezer_id`). Never store the preview url, it expires
 - `lib/text_case.ts`: format_text applies the casing rule (one or two sentences get Title Case, three or more get sentence case, quotes and emails are kept). Run every paragraph or database text through it before showing it. Already used by PageHead, EmptyState, EntityCard, toasts, dialogs and error messages
+- `context/stack_context.tsx`: holds the current stack levels. Pages register them with `<StackTrail levels=... />` (renders nothing). `StackBar` in browse_layout draws the bar under the header, and PageHead reads `use_stack_parent` to show the back arrow beside the title
 - `components/preview_player.tsx`: the 30 second player on the song page
 - `auto_description.ts`: ensure_song_description runs on song reads and saves a tagline once, tracked by `songs.description_checked_at`
 - `artist_images.ts`: find_artist_image tries TheAudioDB, Fanart.tv then Deezer. Never call those anywhere else

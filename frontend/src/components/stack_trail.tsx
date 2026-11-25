@@ -1,89 +1,64 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeftIcon, ChevronRightIcon } from './icons';
+import { use_stack, type StackLevel } from '../context/stack_context';
+import { ChevronRightIcon } from './icons';
 
-export interface StackLevel {
-  label: string;
-  to?: string;
-}
-
-export const MAX_STACK_LEVELS = 5;
+export type { StackLevel };
 
 export function StackTrail({ levels }: { levels: StackLevel[] }) {
-  const scroller_ref = useRef<HTMLDivElement>(null);
-  const [has_more_left, set_has_more_left] = useState(false);
-  const [has_more_right, set_has_more_right] = useState(false);
-  const levels_key = levels.map((level) => level.label).join('|');
-  const parent = levels.length > 1 ? levels[levels.length - 2] : undefined;
+  const { set_levels } = use_stack();
+  const levels_key = levels.map((level) => `${level.label}|${level.to ?? ''}`).join('>');
 
-  const update_edges = useCallback(() => {
-    const scroller = scroller_ref.current;
-    if (!scroller) return;
-    set_has_more_left(scroller.scrollLeft > 1);
-    set_has_more_right(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
-  }, []);
+  useLayoutEffect(() => {
+    set_levels(levels);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levels_key, set_levels]);
+
+  return null;
+}
+
+export function StackBar() {
+  const { levels, is_active } = use_stack();
+  const scroller_ref = useRef<HTMLDivElement>(null);
+  const levels_key = levels.map((level) => level.label).join('|');
 
   useEffect(() => {
     const scroller = scroller_ref.current;
     if (!scroller) return;
-    scroller.scrollLeft = scroller.scrollWidth;
-    update_edges();
-    const observer = new ResizeObserver(() => {
+    const show_current = () => {
       scroller.scrollLeft = scroller.scrollWidth;
-      update_edges();
-    });
+    };
+    show_current();
+    const observer = new ResizeObserver(show_current);
     observer.observe(scroller);
     return () => observer.disconnect();
-  }, [levels_key, update_edges]);
+  }, [levels_key, is_active]);
 
-  const handle_key_down = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    const links = Array.from(scroller_ref.current?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? []);
-    const index = links.findIndex((link) => link === document.activeElement);
-    if (index === -1) return;
-    const next = links[index + (event.key === 'ArrowRight' ? 1 : -1)];
-    if (!next) return;
-    event.preventDefault();
-    next.focus();
-  };
-
-  const scroller_classes = ['stack_scroller'];
-  if (has_more_left) scroller_classes.push('stack_fade_left');
-  if (has_more_right) scroller_classes.push('stack_fade_right');
+  if (!is_active || levels.length === 0) return null;
 
   return (
-    <nav className="stack_trail" aria-label="Browsing path" onKeyDown={handle_key_down}>
-      <div className="stack_row">
-        {parent?.to ? (
-          <Link to={parent.to} className="stack_back" aria-label={`Back to ${parent.label}`} title={`Back to ${parent.label}`}>
-            <ChevronLeftIcon />
-          </Link>
-        ) : null}
-        <div ref={scroller_ref} className={scroller_classes.join(' ')} onScroll={update_edges}>
-          <ol className="stack_list">
-            {levels.map((level, index) => {
-              const is_last = index === levels.length - 1;
-              return (
-                <li key={`${level.label}-${index}`} className="stack_item">
-                  {level.to && !is_last ? (
-                    <Link to={level.to} className="stack_chip" title={level.label}>
-                      {level.label}
-                    </Link>
-                  ) : (
-                    <span className="stack_chip stack_chip_current" title={level.label} aria-current="page">
-                      {level.label}
-                    </span>
-                  )}
-                  {!is_last && <ChevronRightIcon className="icon stack_separator" />}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+    <nav className="stack_bar" aria-label="Browsing path">
+      <div ref={scroller_ref} className="stack_scroller">
+        <ol className="stack_list">
+          {levels.map((level, index) => {
+            const is_last = index === levels.length - 1;
+            return (
+              <li key={`${level.label}-${index}`} className="stack_item">
+                {level.to && !is_last ? (
+                  <Link to={level.to} className="stack_chip" title={level.label}>
+                    {level.label}
+                  </Link>
+                ) : (
+                  <span className="stack_chip stack_chip_current" title={level.label} aria-current="page">
+                    {level.label}
+                  </span>
+                )}
+                {!is_last && <ChevronRightIcon className="icon stack_separator" />}
+              </li>
+            );
+          })}
+        </ol>
       </div>
-      <p className="stack_level">
-        Level {levels.length} of {MAX_STACK_LEVELS}
-      </p>
     </nav>
   );
 }

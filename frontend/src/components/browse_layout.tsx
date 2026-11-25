@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { StackProvider } from '../context/stack_context';
 import { AppHeader } from './app_header';
+import { StackBar } from './stack_trail';
 import { WallBackground } from './wall_background';
 
 function stack_depth(pathname: string): number {
@@ -28,15 +30,18 @@ export function BrowseLayout() {
   }, [pathname]);
 
   return (
-    <div className="app_shell">
-      <WallBackground />
-      <a className="skip_link" href="#main">
-        Skip to Content
-      </a>
-      <AppHeader />
-      <main id="main" key={pathname} className={`page page_enter_${direction}`}>
-        <Outlet />
-      </main>
-    </div>
+    <StackProvider is_active={stack_depth(pathname) > 0}>
+      <div className="app_shell">
+        <WallBackground />
+        <a className="skip_link" href="#main">
+          Skip to Content
+        </a>
+        <AppHeader />
+        <StackBar />
+        <main id="main" key={pathname} className={`page page_enter_${direction}`}>
+          <Outlet />
+        </main>
+      </div>
+    </StackProvider>
   );
 }
