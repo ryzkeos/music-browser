@@ -214,14 +214,18 @@ export function ImportPage() {
         subtitle="Search an artist, then import their genre, albums, songs and credits. Lyrics are fetched automatically the first time someone opens a song."
       />
 
-      <section className="section">
-        <h2 className="section_title">Top Artists</h2>
-        <p className="card_meta">
-          {format_text(
-            'Adds the 20 most listened artists that are not saved yet, with their albums and songs. Popularity comes from ListenBrainz. This can take an hour or more, and you can stop it at any time.',
-          )}
-        </p>
-        <div className="page_actions">
+      <section className="panel" aria-labelledby="top_heading">
+        <div className="panel_head">
+          <h2 id="top_heading" className="section_title">
+            Top Artists And Tools
+          </h2>
+          <p className="card_meta">
+            {format_text(
+              'Adds the 20 most listened artists that are not saved yet, with their albums and songs. Popularity comes from ListenBrainz. This can take an hour or more, and you can stop it at any time.',
+            )}
+          </p>
+        </div>
+        <div className="tool_grid">
           <button type="button" className="button button_primary" disabled={is_starting || is_running} onClick={() => void handle_top()}>
             {is_starting && <span className="spinner" aria-hidden="true" />}
             Import Top 20 Artists
@@ -241,40 +245,46 @@ export function ImportPage() {
         </div>
       </section>
 
-      <h2 className="section_title">Or Search One Artist</h2>
-      <form className="import_search" role="search" onSubmit={handle_search}>
-        <input
-          type="search"
-          value={query}
-          maxLength={100}
-          autoComplete="off"
-          placeholder="Search Artist Name"
-          aria-label="Search for an artist on MusicBrainz"
-          onChange={(event) => set_query(event.target.value)}
-        />
-        <button type="submit" className="button button_primary" disabled={is_searching}>
-          {is_searching && <span className="spinner" aria-hidden="true" />}
-          {is_searching ? 'Searching…' : 'Search'}
-        </button>
-      </form>
-      {search_error && (
-        <p role="alert" className="form_error">
-          {search_error}
-        </p>
-      )}
-
-      <div className="field field_select import_genre">
-        <select id={select_id} value={genre_id} onChange={(event) => set_genre_id(event.target.value)}>
-          <option value="">Auto (From MusicBrainz)</option>
-          {(genres.data ?? []).map((genre) => (
-            <option key={genre.id} value={genre.id}>
-              {genre.name}
-            </option>
-          ))}
-        </select>
-        <label htmlFor={select_id}>Genre</label>
-        <ChevronDownIcon className="field_chevron" />
-      </div>
+      <section className="panel" aria-labelledby="search_heading">
+        <div className="panel_head">
+          <h2 id="search_heading" className="section_title">
+            Search One Artist
+          </h2>
+          <p className="card_meta">{format_text('Find an artist on MusicBrainz, pick a genre or leave it on auto, then import.')}</p>
+        </div>
+        <form className="import_search" role="search" onSubmit={handle_search}>
+          <input
+            type="search"
+            value={query}
+            maxLength={100}
+            autoComplete="off"
+            placeholder="Search Artist Name"
+            aria-label="Search for an artist on MusicBrainz"
+            onChange={(event) => set_query(event.target.value)}
+          />
+          <div className="field field_select import_genre">
+            <select id={select_id} value={genre_id} onChange={(event) => set_genre_id(event.target.value)}>
+              <option value="">Auto (From MusicBrainz)</option>
+              {(genres.data ?? []).map((genre) => (
+                <option key={genre.id} value={genre.id}>
+                  {genre.name}
+                </option>
+              ))}
+            </select>
+            <label htmlFor={select_id}>Genre</label>
+            <ChevronDownIcon className="field_chevron" />
+          </div>
+          <button type="submit" className="button button_primary" disabled={is_searching}>
+            {is_searching && <span className="spinner" aria-hidden="true" />}
+            {is_searching ? 'Searching…' : 'Search'}
+          </button>
+        </form>
+        {search_error && (
+          <p role="alert" className="form_error">
+            {search_error}
+          </p>
+        )}
+      </section>
 
       {job && <JobPanel job={job} on_stop={() => void handle_stop()} is_stopping={is_stopping} />}
 

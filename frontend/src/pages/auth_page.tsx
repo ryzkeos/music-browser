@@ -14,6 +14,7 @@ const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;
 
 interface FieldErrors {
+  name?: string;
   email?: string;
   password?: string;
   confirm?: string;
@@ -24,6 +25,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const { user, is_ready, login, register } = use_auth();
   const { notify } = use_ui();
   const navigate = useNavigate();
+  const [name, set_name] = useState('');
   const [email, set_email] = useState('');
   const [password, set_password] = useState('');
   const [confirm, set_confirm] = useState('');
@@ -39,6 +41,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
 
   const validate = (): FieldErrors => {
     const found: FieldErrors = {};
+    if (is_signup && !name.trim()) found.name = 'Enter your name.';
+    else if (is_signup && name.trim().length > 50) found.name = 'Use at most 50 characters.';
     if (!email.trim()) found.email = 'Enter your email address.';
     else if (!EMAIL_PATTERN.test(email.trim())) found.email = 'Enter a valid email address.';
     if (!password) found.password = 'Enter your password.';
@@ -58,13 +62,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
 
     set_is_submitting(true);
     try {
-      if (is_signup) await register(email.trim(), password);
+      if (is_signup) await register(name.trim(), email.trim(), password);
       else await login(email.trim(), password);
       notify(is_signup ? 'Account Created' : 'Logged In', 'success');
       navigate('/browse');
     } catch (failure) {
       const message = error_message(failure);
-      const target: keyof FieldErrors = is_signup && /email/i.test(message) ? 'email' : 'password';
+      const target: keyof FieldErrors = is_signup && /name/i.test(message) ? 'name' : is_signup && /email/i.test(message) ? 'email' : 'password';
       set_errors({ [target]: message });
       set_is_submitting(false);
     }
@@ -74,7 +78,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     return (
       <EmptyState
         title="You Are Logged In"
-        message={`You are signed in as ${user.email}.`}
+        message={`You are signed in as ${user.name || user.email}.`}
         action={
           <Link to="/browse" className="button button_primary">
             Go to Genres
@@ -94,13 +98,24 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
             : 'Log in with your email and password.',
         )}
       </p>
+      {is_signup && (
+        <AuthField
+          label="Name"
+          type="text"
+          value={name}
+          error={errors.name}
+          autocomplete="name"
+          autofocus
+          on_change={change('name', set_name)}
+        />
+      )}
       <AuthField
         label="Email"
         type="email"
         value={email}
         error={errors.email}
         autocomplete="email"
-        autofocus
+        autofocus={!is_signup}
         on_change={change('email', set_email)}
       />
       <AuthField

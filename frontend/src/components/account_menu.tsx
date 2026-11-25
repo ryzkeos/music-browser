@@ -54,8 +54,8 @@ export function AccountMenu({ user, is_admin, is_busy, on_logout }: AccountMenuP
         onClick={() => set_is_open((open) => !open)}
       >
         <UserIcon />
-        <span className="account_email" title={user.email}>
-          {user.email}
+        <span className="account_email" title={user.name || user.email}>
+          {user.name || user.email}
         </span>
         <ChevronDownIcon />
       </button>
@@ -77,7 +77,9 @@ export function AccountMenu({ user, is_admin, is_busy, on_logout }: AccountMenuP
           }}
         >
           <p className="account_summary">
-            <span className="account_summary_email">{user.email}</span>
+            <span className="account_summary_email" title={user.email}>
+              {user.name || user.email}
+            </span>
             <span className="badge">{is_admin ? 'Admin' : 'User'}</span>
           </p>
           {is_admin && (

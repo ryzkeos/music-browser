@@ -15,6 +15,7 @@ export const config = {
   port: Number(process.env.PORT ?? 4001),
   host: (process.env.HOST ?? '0.0.0.0').trim(),
   is_production: process.env.NODE_ENV === 'production',
+  admin_name: (process.env.ADMIN_NAME ?? '').trim() || 'Admin',
   admin_email: required_env('ADMIN_EMAIL').trim().toLowerCase(),
   admin_password: required_env('ADMIN_PASSWORD'),
   session_secret,

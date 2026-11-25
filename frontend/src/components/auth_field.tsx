@@ -4,7 +4,7 @@ import { format_text } from '../lib/text_case';
 
 interface AuthFieldProps {
   label: string;
-  type: 'email' | 'password';
+  type: 'text' | 'email' | 'password';
   value: string;
   error?: string;
   hint?: string;
@@ -33,9 +33,9 @@ export function AuthField({ label, type, value, error, hint, autocomplete, autof
         value={value}
         placeholder=" "
         autoComplete={autocomplete}
-        autoCapitalize="none"
+        autoCapitalize={type === 'text' ? 'words' : 'none'}
         spellCheck={false}
-        maxLength={is_password ? 128 : 254}
+        maxLength={is_password ? 128 : type === 'text' ? 50 : 254}
         aria-invalid={error ? true : undefined}
         aria-describedby={described_by || undefined}
         className={input_class}

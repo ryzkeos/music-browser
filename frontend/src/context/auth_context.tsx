@@ -7,7 +7,7 @@ interface AuthState {
   is_admin: boolean;
   is_ready: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -42,8 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     set_user(session.user);
   }, []);
 
-  const register = useCallback(async (email: string, password: string) => {
-    const session = await api.register(email, password);
+  const register = useCallback(async (name: string, email: string, password: string) => {
+    const session = await api.register(name, email, password);
     set_user(session.user);
   }, []);
 

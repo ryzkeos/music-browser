@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api, error_message } from '../lib/api';
-import { PlayIcon } from './icons';
 
 interface PreviewPlayerProps {
   song_id: string;
@@ -8,39 +7,51 @@ interface PreviewPlayerProps {
 
 export function PreviewPlayer({ song_id }: PreviewPlayerProps) {
   const [url, set_url] = useState<string | null>(null);
-  const [is_loading, set_is_loading] = useState(false);
+  const [is_loading, set_is_loading] = useState(true);
   const [error, set_error] = useState<string | null>(null);
 
-  const load = async () => {
-    if (is_loading) return;
+  const load = useCallback(async (is_current: () => boolean) => {
     set_is_loading(true);
     set_error(null);
     try {
-      set_url((await api.get_preview(song_id)).url);
+      const result = await api.get_preview(song_id);
+      if (is_current()) set_url(result.url);
     } catch (failure) {
-      set_error(error_message(failure));
+      if (is_current()) set_error(error_message(failure));
     } finally {
-      set_is_loading(false);
+      if (is_current()) set_is_loading(false);
     }
-  };
+  }, [song_id]);
+
+  useEffect(() => {
+    let current = true;
+    void load(() => current);
+    return () => {
+      current = false;
+    };
+  }, [load]);
 
   return (
     <div className="preview_player">
       {url ? (
         <audio
           controls
-          autoPlay
+          preload="metadata"
           src={url}
           aria-label="30 second song preview"
           onError={() => {
             set_url(null);
-            set_error('The preview could not be played. Please try again.');
+            set_error('The preview could not be played.');
           }}
         />
+      ) : is_loading ? (
+        <div className="preview_loading" aria-busy="true">
+          <span className="spinner" aria-hidden="true" />
+          Loading Preview…
+        </div>
       ) : (
-        <button type="button" className="button button_large" onClick={() => void load()} disabled={is_loading}>
-          {is_loading ? <span className="spinner" aria-hidden="true" /> : <PlayIcon />}
-          {is_loading ? 'Loading…' : 'Play 30 Second Preview'}
+        <button type="button" className="button" onClick={() => void load(() => true)}>
+          Retry Preview
         </button>
       )}
       <p className="field_hint">Preview From Deezer.</p>

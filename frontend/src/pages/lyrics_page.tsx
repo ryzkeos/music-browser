@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { StackTrail } from '../components/stack_trail';
 import { EmptyState } from '../components/empty_state';
@@ -89,19 +89,7 @@ export function LyricsPage() {
               <EmptyState
                 title="No Lyrics Yet"
                 message={is_admin ? 'Add the lyrics for this song.' : 'Lyrics have not been added for this song.'}
-                action={
-                  <Link to={`/songs/${song.id}`} className="button">
-                    Back to Song Information
-                  </Link>
-                }
               />
-            )}
-            {lyrics && (
-              <div className="page_actions">
-                <Link to={`/songs/${song.id}`} className="button">
-                  Back to Song Information
-                </Link>
-              </div>
             )}
             {is_editing && (
               <FormModal

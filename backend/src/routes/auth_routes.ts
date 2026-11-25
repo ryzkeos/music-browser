@@ -10,6 +10,7 @@ import type { Router } from '../router.js';
 import { find_user_by_email } from '../queries.js';
 import {
   check_credentials,
+  check_name,
   check_password_rules,
   create_user,
   normalize_email,
@@ -25,10 +26,11 @@ export function register_auth_routes(router: Router): void {
     const ip = req.socket.remoteAddress ?? 'unknown';
     if (!register_limiter.is_allowed(ip)) throw new HttpError(429, 'too many sign ups. try again later.');
     register_limiter.record(ip);
+    const name = check_name(body.name);
     const email = normalize_email(body.email);
     const password = check_password_rules(body.password);
     if (find_user_by_email(email)) throw new HttpError(409, 'an account with this email already exists');
-    const created = await create_user(email, password, 'user');
+    const created = await create_user(email, name, password, 'user');
     res.setHeader('Set-Cookie', session_cookie(create_token(created.id)));
     send_json(res, 201, { user: to_public_user(created) });
   });

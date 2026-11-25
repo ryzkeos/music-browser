@@ -11,7 +11,7 @@ import { use_busy } from '../hooks/use_busy';
 import { use_delete } from '../hooks/use_delete';
 import { use_document_title } from '../hooks/use_document_title';
 import { api, error_message } from '../lib/api';
-import { format_date, plural } from '../lib/format';
+import { format_date, plural, show } from '../lib/format';
 import type { AppUser } from '../lib/types';
 
 export function UsersPage() {
@@ -62,6 +62,7 @@ export function UsersPage() {
               <table className="data_table">
                 <thead>
                   <tr>
+                    <th scope="col">Name</th>
                     <th scope="col">Email</th>
                     <th scope="col">Role</th>
                     <th scope="col">Joined</th>
@@ -73,14 +74,19 @@ export function UsersPage() {
                     const is_self = row.id === user?.id;
                     return (
                       <tr key={row.id}>
-                        <td className="cell_truncate" title={row.email}>
-                          {row.email}
+                        <td className="cell_truncate" title={row.name}>
+                          {show(row.name)}
                           {is_self && <span className="badge badge_small">You</span>}
                         </td>
-                        <td>{row.role === 'admin' ? 'Admin' : 'User'}</td>
+                        <td className="cell_truncate" title={row.email}>
+                          {row.email}
+                        </td>
+                        <td>
+                          <span className={row.role === 'admin' ? 'badge' : 'badge badge_muted'}>{row.role === 'admin' ? 'Admin' : 'User'}</span>
+                        </td>
                         <td>{format_date(row.created_at)}</td>
                         <td>
-                          <div className="table_actions">
+                          <div className="table_actions table_actions_end">
                             <button type="button" className="button" disabled={is_busy} onClick={() => change_role(row)}>
                               {row.role === 'admin' ? 'Make User' : 'Make Admin'}
                             </button>

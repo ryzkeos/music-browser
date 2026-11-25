@@ -357,19 +357,27 @@ export function search_all(options: SearchOptions) {
 }
 
 export function list_users(): PublicUser[] {
-  return all('SELECT id, email, role, created_at FROM users ORDER BY created_at, email');
+  return all('SELECT id, email, name, role, created_at FROM users ORDER BY created_at, email');
 }
 
 export function find_user_by_email(email: string): User | undefined {
-  return one('SELECT id, email, password_hash, role, created_at FROM users WHERE email = ?', email);
+  return one('SELECT id, email, name, password_hash, role, created_at FROM users WHERE email = ?', email);
 }
 
 export function find_user_by_id(id: string): User | undefined {
-  return one('SELECT id, email, password_hash, role, created_at FROM users WHERE id = ?', id);
+  return one('SELECT id, email, name, password_hash, role, created_at FROM users WHERE id = ?', id);
 }
 
 export function insert_user(user: User): void {
-  exec('INSERT INTO users (id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)', user.id, user.email, user.password_hash, user.role, user.created_at);
+  exec(
+    'INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    user.id,
+    user.email,
+    user.name ?? '',
+    user.password_hash,
+    user.role,
+    user.created_at,
+  );
 }
 
 export function set_user_role(id: string, role: string): void {

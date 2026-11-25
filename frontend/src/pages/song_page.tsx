@@ -115,13 +115,13 @@ export function SongPage() {
               )}
             </section>
 
-            <div className="page_actions">
+            <div className="lyrics_action">
               {song.has_lyrics || is_admin ? (
-                <Link to={`/songs/${song.id}/lyrics`} className="button button_primary button_large">
+                <Link to={`/songs/${song.id}/lyrics`} className="button button_primary button_large button_wide">
                   {song.has_lyrics ? 'Lyrics' : 'Add Lyrics'}
                 </Link>
               ) : (
-                <span className="button button_large" aria-disabled="true">
+                <span className="button button_large button_wide" aria-disabled="true">
                   No Lyrics Yet
                 </span>
               )}

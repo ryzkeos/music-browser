@@ -19,6 +19,16 @@ export function normalize_email(value: unknown): string {
   return email;
 }
 
+export const max_name_length = 50;
+
+export function check_name(value: unknown): string {
+  if (typeof value !== 'string') throw new HttpError(400, 'name is required');
+  const name = value.trim().replace(/\s+/g, ' ');
+  if (!name) throw new HttpError(400, 'name is required');
+  if (name.length > max_name_length) throw new HttpError(400, `name must be at most ${max_name_length} characters`);
+  return name;
+}
+
 export function check_password_rules(value: unknown): string {
   if (typeof value !== 'string' || value.length === 0) throw new HttpError(400, 'password is required');
   if (value.length < min_password_length) {
@@ -35,10 +45,11 @@ export function to_public_user(user: User): PublicUser {
   return rest;
 }
 
-export async function create_user(email: string, password: string, role: UserRole): Promise<User> {
+export async function create_user(email: string, name: string, password: string, role: UserRole): Promise<User> {
   const user: User = {
     id: randomUUID(),
     email,
+    name,
     password_hash: await hash_password(password),
     role,
     created_at: new Date().toISOString(),
@@ -60,7 +71,7 @@ export async function check_credentials(email: string, password: string): Promis
 export async function ensure_admin(): Promise<void> {
   const existing = find_user_by_email(config.admin_email);
   if (!existing) {
-    await create_user(config.admin_email, config.admin_password, 'admin');
+    await create_user(config.admin_email, config.admin_name, config.admin_password, 'admin');
     console.log(`created admin account for ${config.admin_email}`);
     return;
   }

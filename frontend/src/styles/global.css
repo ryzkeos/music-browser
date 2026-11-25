@@ -618,6 +618,7 @@ textarea {
   position: relative;
   z-index: 1;
   display: flex;
+  justify-content: space-evenly;
   gap: var(--space_2);
   margin-top: auto;
 }
@@ -1491,12 +1492,13 @@ a.stack_nav_button:hover {
 
 .import_search {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space_2);
-  max-width: 36rem;
 }
 
 .import_search input {
-  flex: 1;
+  flex: 2 1 14rem;
   min-width: 0;
   min-height: 2.75rem;
   padding: 0 var(--space_3);
@@ -1506,8 +1508,8 @@ a.stack_nav_button:hover {
 }
 
 .import_genre {
+  flex: 1 1 14rem;
   max-width: 20rem;
-  margin-top: var(--space_2);
 }
 
 .candidate_list {
@@ -1624,4 +1626,63 @@ a.stack_nav_button:hover {
 
 .preview_player .field_hint {
   margin-top: 0;
+}
+
+.button_wide {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.lyrics_action {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.preview_loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space_2);
+  color: var(--text_muted);
+}
+
+.badge_muted {
+  border-color: var(--border_strong);
+  color: var(--text_muted);
+}
+
+.table_actions_end {
+  justify-content: flex-end;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space_4);
+  padding: var(--space_5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius_md);
+  background: var(--bg_surface);
+}
+
+.panel_head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space_1);
+}
+
+.tool_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space_2);
+}
+
+.tool_grid .button {
+  width: 100%;
+  justify-content: center;
+}
+
+.data_table th:last-child {
+  text-align: right;
 }

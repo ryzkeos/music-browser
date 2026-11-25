@@ -82,8 +82,8 @@ function encode(id: string): string {
 export const api = {
   get_session: () => request<{ user: AppUser | null }>('GET', '/auth/me'),
   login: (email: string, password: string) => request<{ user: AppUser }>('POST', '/auth/login', { email, password }),
-  register: (email: string, password: string) =>
-    request<{ user: AppUser }>('POST', '/auth/register', { email, password }),
+  register: (name: string, email: string, password: string) =>
+    request<{ user: AppUser }>('POST', '/auth/register', { name, email, password }),
   logout: () => request<{ user: null }>('POST', '/auth/logout'),
 
   import_search: (query: string) => request<ArtistCandidate[]>('GET', `/import/search?q=${encodeURIComponent(query)}`),
