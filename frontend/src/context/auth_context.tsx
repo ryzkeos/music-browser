@@ -9,6 +9,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  update_profile: (payload: { name: string; email: string; current_password?: string; new_password?: string }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -47,14 +48,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     set_user(session.user);
   }, []);
 
+  const update_profile = useCallback(
+    async (payload: { name: string; email: string; current_password?: string; new_password?: string }) => {
+      const session = await api.update_profile(payload);
+      set_user(session.user);
+    },
+    [],
+  );
+
   const logout = useCallback(async () => {
     await api.logout();
     set_user(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, is_admin: user?.role === 'admin', is_ready, login, register, logout }),
-    [user, is_ready, login, register, logout],
+    () => ({ user, is_admin: user?.role === 'admin', is_ready, login, register, logout, update_profile }),
+    [user, is_ready, login, register, logout, update_profile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

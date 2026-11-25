@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { AppUser } from '../lib/types';
-import { ChevronDownIcon, LogoutIcon, UploadIcon, UserIcon, UsersIcon } from './icons';
+import { ChevronDownIcon, HomeIcon, LogoutIcon, UploadIcon, UserIcon, UsersIcon } from './icons';
 
 interface AccountMenuProps {
   user: AppUser;
@@ -82,11 +82,19 @@ export function AccountMenu({ user, is_admin, is_busy, on_logout }: AccountMenuP
             </span>
             <span className="badge">{is_admin ? 'Admin' : 'User'}</span>
           </p>
+          <Link to="/browse" role="menuitem" className="menu_item">
+            <HomeIcon />
+            Home
+          </Link>
+          <Link to="/profile" role="menuitem" className="menu_item">
+            <UserIcon />
+            Profile
+          </Link>
           {is_admin && (
             <>
               <Link to="/import" role="menuitem" className="menu_item">
                 <UploadIcon />
-                Import From MusicBrainz
+                Import Music Informations
               </Link>
               <Link to="/users" role="menuitem" className="menu_item">
                 <UsersIcon />

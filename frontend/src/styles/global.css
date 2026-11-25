@@ -1500,7 +1500,7 @@ a.stack_nav_button:hover {
 .import_search input {
   flex: 2 1 14rem;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding: 0 var(--space_3);
   border: 1px solid var(--border_strong);
   border-radius: var(--radius_sm);
@@ -1510,6 +1510,7 @@ a.stack_nav_button:hover {
 .import_genre {
   flex: 1 1 14rem;
   max-width: 20rem;
+  margin-top: 0;
 }
 
 .candidate_list {
@@ -1683,6 +1684,41 @@ a.stack_nav_button:hover {
   justify-content: center;
 }
 
-.data_table th:last-child {
-  text-align: right;
+
+.tool_grid .button {
+  min-width: 0;
+  overflow: hidden;
 }
+
+.tool_grid .marquee {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cell_center {
+  text-align: center;
+}
+
+.table_actions_center {
+  justify-content: center;
+}
+
+.role_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--text_muted);
+}
+
+.role_icon_admin {
+  color: var(--accent);
+}
+
+.role_icon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+

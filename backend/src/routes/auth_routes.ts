@@ -7,7 +7,8 @@ import {
 } from '../auth.js';
 import { HttpError, send_json } from '../http_utils.js';
 import type { Router } from '../router.js';
-import { find_user_by_email } from '../queries.js';
+import { find_user_by_email, find_user_by_id, set_user_password, update_user_info } from '../queries.js';
+import { hash_password, verify_password } from '../passwords.js';
 import {
   check_credentials,
   check_name,
@@ -48,6 +49,30 @@ export function register_auth_routes(router: Router): void {
     login_limiter.clear(ip);
     res.setHeader('Set-Cookie', session_cookie(create_token(matched.id)));
     send_json(res, 200, { user: to_public_user(matched) });
+  });
+
+  router.add('PUT', '/api/auth/profile', async ({ req, res, body, user }) => {
+    if (!user) throw new HttpError(401, 'log in first');
+    const ip = req.socket.remoteAddress ?? 'unknown';
+    if (!login_limiter.is_allowed(ip)) throw new HttpError(429, 'too many attempts. try again later.');
+    const current = find_user_by_id(user.id);
+    if (!current) throw new HttpError(401, 'log in first');
+    const name = check_name(body.name);
+    const email = normalize_email(body.email);
+    const new_password = typeof body.new_password === 'string' && body.new_password ? check_password_rules(body.new_password) : '';
+    if (email !== current.email || new_password) {
+      const given = typeof body.current_password === 'string' ? body.current_password : '';
+      if (!given || !(await verify_password(given, current.password_hash))) {
+        login_limiter.record(ip);
+        throw new HttpError(403, 'current password is wrong');
+      }
+    }
+    const taken = find_user_by_email(email);
+    if (taken && taken.id !== current.id) throw new HttpError(409, 'an account with this email already exists');
+    update_user_info(current.id, name, email);
+    if (new_password) set_user_password(current.id, await hash_password(new_password));
+    const updated = find_user_by_id(current.id);
+    send_json(res, 200, { user: updated ? to_public_user(updated) : null });
   });
 
   router.add(

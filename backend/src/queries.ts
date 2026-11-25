@@ -380,6 +380,14 @@ export function insert_user(user: User): void {
   );
 }
 
+export function update_user_info(id: string, name: string, email: string): void {
+  exec('UPDATE users SET name = ?, email = ? WHERE id = ?', name, email, id);
+}
+
+export function set_user_password(id: string, password_hash: string): void {
+  exec('UPDATE users SET password_hash = ? WHERE id = ?', password_hash, id);
+}
+
 export function set_user_role(id: string, role: string): void {
   exec('UPDATE users SET role = ? WHERE id = ?', role, id);
 }

@@ -1,5 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { BackButton } from '../components/back_button';
+import { Marquee } from '../components/marquee';
 import { ChevronDownIcon } from '../components/icons';
 import { EmptyState } from '../components/empty_state';
 import { PageHead } from '../components/page_head';
@@ -74,7 +76,7 @@ export function ImportPage() {
   const [is_stopping, set_is_stopping] = useState(false);
   const [tool, set_tool] = useState<'images' | 'genres' | 'rewrite' | null>(null);
   const select_id = useId();
-  use_document_title('Import');
+  use_document_title('Import Music Informations');
 
   const job_id = job?.id ?? null;
   const is_running = job?.status === 'running';
@@ -210,7 +212,8 @@ export function ImportPage() {
   return (
     <>
       <PageHead
-        title="Import From MusicBrainz"
+        title="Import Music Informations"
+        actions={<BackButton />}
         subtitle="Search an artist, then import their genre, albums, songs and credits. Lyrics are fetched automatically the first time someone opens a song."
       />
 
@@ -228,19 +231,19 @@ export function ImportPage() {
         <div className="tool_grid">
           <button type="button" className="button button_primary" disabled={is_starting || is_running} onClick={() => void handle_top()}>
             {is_starting && <span className="spinner" aria-hidden="true" />}
-            Import Top 20 Artists
+            <Marquee>Import Top 20 Artists</Marquee>
           </button>
           <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_images()}>
             {tool === 'images' && <span className="spinner" aria-hidden="true" />}
-            Fetch Missing Artist Images
+            <Marquee>Fetch Missing Artist Images</Marquee>
           </button>
           <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_genres(false)}>
             {tool === 'genres' && <span className="spinner" aria-hidden="true" />}
-            Write Missing Genre Taglines
+            <Marquee>Write Missing Genre Taglines</Marquee>
           </button>
           <button type="button" className="button" disabled={tool !== null} onClick={() => void handle_genres(true)}>
             {tool === 'rewrite' && <span className="spinner" aria-hidden="true" />}
-            Rewrite All Genre Taglines
+            <Marquee>Rewrite All Genre Taglines</Marquee>
           </button>
         </div>
       </section>

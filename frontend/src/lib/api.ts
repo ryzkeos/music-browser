@@ -84,6 +84,8 @@ export const api = {
   login: (email: string, password: string) => request<{ user: AppUser }>('POST', '/auth/login', { email, password }),
   register: (name: string, email: string, password: string) =>
     request<{ user: AppUser }>('POST', '/auth/register', { name, email, password }),
+  update_profile: (payload: { name: string; email: string; current_password?: string; new_password?: string }) =>
+    request<{ user: AppUser }>('PUT', '/auth/profile', payload),
   logout: () => request<{ user: null }>('POST', '/auth/logout'),
 
   import_search: (query: string) => request<ArtistCandidate[]>('GET', `/import/search?q=${encodeURIComponent(query)}`),
@@ -94,6 +96,7 @@ export const api = {
   get_import_job: (id: string) => request<ImportJob>('GET', `/import/jobs/${encode(id)}`),
 
   list_users: () => request<AppUser[]>('GET', '/users'),
+  update_user: (id: string, name: string, email: string) => request<AppUser>('PUT', `/users/${encode(id)}`, { name, email }),
   set_user_role: (id: string, role: UserRole) => request<AppUser>('PUT', `/users/${encode(id)}/role`, { role }),
 
   list_genres: () => request<GenreListItem[]>('GET', '/genres'),
