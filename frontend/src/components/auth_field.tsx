@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { EyeIcon, EyeOffIcon } from './icons';
+import { EyeIcon, EyeOffIcon, HelpIcon } from './icons';
 import { format_text } from '../lib/text_case';
 
 interface AuthFieldProps {
@@ -10,14 +10,16 @@ interface AuthFieldProps {
   hint?: string;
   autocomplete: string;
   autofocus?: boolean;
+  on_help?: () => void;
   on_change: (value: string) => void;
 }
 
-export function AuthField({ label, type, value, error, hint, autocomplete, autofocus, on_change }: AuthFieldProps) {
+export function AuthField({ label, type, value, error, hint, autocomplete, autofocus, on_help, on_change }: AuthFieldProps) {
   const id = useId();
   const [is_visible, set_is_visible] = useState(false);
   const is_password = type === 'password';
   const described_by = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ');
+  const input_class = is_password ? (on_help ? 'field_input_toggle field_input_help' : 'field_input_toggle') : undefined;
 
   const class_names = ['field'];
   if (error) class_names.push('field_has_error');
@@ -36,11 +38,22 @@ export function AuthField({ label, type, value, error, hint, autocomplete, autof
         maxLength={is_password ? 128 : 254}
         aria-invalid={error ? true : undefined}
         aria-describedby={described_by || undefined}
-        className={is_password ? 'field_input_toggle' : undefined}
+        className={input_class}
         data-autofocus={autofocus ? '' : undefined}
         onChange={(event) => on_change(event.target.value)}
       />
       <label htmlFor={id}>{label}</label>
+      {is_password && on_help && (
+        <button
+          type="button"
+          className="icon_button icon_button_plain field_help"
+          onClick={on_help}
+          aria-label="Show password rules"
+          aria-haspopup="dialog"
+        >
+          <HelpIcon />
+        </button>
+      )}
       {is_password && (
         <button
           type="button"
@@ -54,7 +67,7 @@ export function AuthField({ label, type, value, error, hint, autocomplete, autof
       )}
       {error && (
         <p id={`${id}-error`} className="field_error" role="alert">
-          {error}
+          {format_text(error)}
         </p>
       )}
       {hint && !error && (

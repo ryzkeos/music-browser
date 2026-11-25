@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthField } from '../components/auth_field';
+import { Modal } from '../components/modal';
 import { EmptyState } from '../components/empty_state';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
@@ -10,6 +11,7 @@ import { format_text } from '../lib/text_case';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 128;
 
 interface FieldErrors {
   email?: string;
@@ -26,9 +28,14 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const [password, set_password] = useState('');
   const [confirm, set_confirm] = useState('');
   const [errors, set_errors] = useState<FieldErrors>({});
-  const [form_error, set_form_error] = useState<string | null>(null);
+  const [is_help_open, set_is_help_open] = useState(false);
   const [is_submitting, set_is_submitting] = useState(false);
   use_document_title(is_signup ? 'Sign Up' : 'Log In');
+
+  const change = (field: keyof FieldErrors, set_value: (value: string) => void) => (value: string) => {
+    set_value(value);
+    set_errors((current) => (current[field] ? { ...current, [field]: undefined } : current));
+  };
 
   const validate = (): FieldErrors => {
     const found: FieldErrors = {};
@@ -47,7 +54,6 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     if (is_submitting) return;
     const found = validate();
     set_errors(found);
-    set_form_error(null);
     if (Object.keys(found).length > 0) return;
 
     set_is_submitting(true);
@@ -57,7 +63,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
       notify(is_signup ? 'Account Created' : 'Logged In', 'success');
       navigate('/browse');
     } catch (failure) {
-      set_form_error(error_message(failure));
+      const message = error_message(failure);
+      const target: keyof FieldErrors = is_signup && /email/i.test(message) ? 'email' : 'password';
+      set_errors({ [target]: message });
       set_is_submitting(false);
     }
   };
@@ -78,15 +86,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <form className="auth_card" noValidate onSubmit={handle_submit} aria-busy={is_submitting}>
-      <div className="auth_tabs" role="group" aria-label="Account">
-        <Link to="/login" className={`auth_tab${is_signup ? '' : ' auth_tab_active'}`} aria-current={is_signup ? undefined : 'page'}>
-          Log In
-        </Link>
-        <Link to="/signup" className={`auth_tab${is_signup ? ' auth_tab_active' : ''}`} aria-current={is_signup ? 'page' : undefined}>
-          Sign Up
-        </Link>
-      </div>
-      <h1 className="auth_title">{is_signup ? 'Create Your Account' : 'Welcome Back'}</h1>
+      <h1 className="auth_title">{is_signup ? 'Create Account' : 'Welcome Back'}</h1>
       <p className="page_subtitle">
         {format_text(
           is_signup
@@ -101,16 +101,16 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
         error={errors.email}
         autocomplete="email"
         autofocus
-        on_change={set_email}
+        on_change={change('email', set_email)}
       />
       <AuthField
         label="Password"
         type="password"
         value={password}
         error={errors.password}
-        hint={is_signup ? `At least ${MIN_PASSWORD_LENGTH} characters.` : undefined}
         autocomplete={is_signup ? 'new-password' : 'current-password'}
-        on_change={set_password}
+        on_help={is_signup ? () => set_is_help_open(true) : undefined}
+        on_change={change('password', set_password)}
       />
       {is_signup && (
         <AuthField
@@ -119,13 +119,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           value={confirm}
           error={errors.confirm}
           autocomplete="new-password"
-          on_change={set_confirm}
+          on_help={() => set_is_help_open(true)}
+          on_change={change('confirm', set_confirm)}
         />
-      )}
-      {form_error && (
-        <p role="alert" className="form_error">
-          {form_error}
-        </p>
       )}
       <button type="submit" className="button button_primary button_block" disabled={is_submitting}>
         {is_submitting && <span className="spinner" aria-hidden="true" />}
@@ -135,6 +131,25 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
         {is_signup ? 'Already have an account?' : 'New here?'}{' '}
         <Link to={is_signup ? '/login' : '/signup'}>{is_signup ? 'Log In' : 'Sign Up'}</Link>
       </p>
+      {is_help_open && (
+        <Modal title="Password Rules" on_close={() => set_is_help_open(false)}>
+          <ul className="rule_list">
+            {[
+              `Use ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters.`,
+              'Letters, numbers and symbols are all allowed.',
+              'Type the same password in both fields.',
+              'A longer phrase is easier to remember and harder to guess.',
+            ].map((rule) => (
+              <li key={rule}>{format_text(rule)}</li>
+            ))}
+          </ul>
+          <div className="modal_footer">
+            <button type="button" className="button button_primary" onClick={() => set_is_help_open(false)} data-autofocus>
+              Got It
+            </button>
+          </div>
+        </Modal>
+      )}
     </form>
   );
 }
