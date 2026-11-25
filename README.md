@@ -48,6 +48,8 @@ Open http://localhost:6001, or http://<your computer's ip>:6001 from another dev
 
 Importing: log in as admin, open Import, search an artist and import. It adds the genre, albums, songs, credits and cover links from MusicBrainz, about one request per second, so large artists take a minute or more. Data is from MusicBrainz and cover images from the Cover Art Archive.
 
+Song descriptions come from Wikipedia when an article exists (credited on the page), otherwise from the AI. For the YouTube player on the lyrics page, set `YOUTUBE_API_KEY` in `backend/.env` (YouTube Data API v3 key, free quota). Without it the player is skipped.
+
 Artist images: set `THEAUDIODB_API_KEY` and `FANART_API_KEY` in `backend/.env` (free keys from theaudiodb.com and fanart.tv). Images are looked up in that order by MusicBrainz id, then on Deezer by exact name, which needs no key. New imports get an image automatically. On the Import page, Fetch Missing Artist Images fills the rest, 40 artists per press. Images are linked from those sites, not copied.
 
 Song previews: when a song is first opened, the server looks for it on Deezer (exact artist and title match, no key needed) and remembers the track id. A Play 30 Second Preview button then appears on the song page. The audio link is fetched fresh each time because Deezer links expire. Previews are only 30 seconds. If you rename a song, it is looked up again.
@@ -77,6 +79,7 @@ Published: November 2026
 - v0.8: admin Import Lyrics button on the lyrics page, using LRCLIB
 - v0.18: stack trail is a bar under the header with equal 20% slots centered on screen, level count text removed, and a back arrow beside page titles
 - v0.19: stack trail starts at the left with levels side by side (max 20% each), back arrow moved into the left page margin
+- v0.20: back and forward in the trail row, full width song description from Wikipedia, YouTube and preview above lyrics, sliding info text
 - v0.17: cleaner login and sign up page: no duplicate top tabs, centered title and text, password rules help icon, errors only under the field they belong to
 - v0.16: stack trail reads left to right, is centered across the full screen width, chips are at most 20% of the screen wide, and it scrolls sideways on small screens
 - v0.15: text casing rule (one or two sentences in Title Case, three or more in sentence case), backend on port 4001, frontend on port 6001, both on 0.0.0.0

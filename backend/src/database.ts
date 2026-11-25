@@ -57,6 +57,7 @@ const migrations: string[] = [
   `ALTER TABLE songs ADD COLUMN lyrics_checked_at TEXT;`,
   `ALTER TABLE songs ADD COLUMN description_checked_at TEXT;`,
   `ALTER TABLE songs ADD COLUMN deezer_id TEXT; ALTER TABLE songs ADD COLUMN deezer_checked_at TEXT;`,
+  `ALTER TABLE songs ADD COLUMN description_source TEXT; ALTER TABLE songs ADD COLUMN wiki_checked_at TEXT; ALTER TABLE songs ADD COLUMN youtube_id TEXT; ALTER TABLE songs ADD COLUMN youtube_checked_at TEXT;`,
 ];
 
 mkdirSync(path.dirname(database_file), { recursive: true });

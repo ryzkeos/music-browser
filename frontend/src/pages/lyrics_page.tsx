@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { StackTrail } from '../components/stack_trail';
 import { EmptyState } from '../components/empty_state';
+import { PreviewPlayer } from '../components/preview_player';
+import { YoutubeEmbed } from '../components/youtube_embed';
 import { FormModal } from '../components/form_modal';
 import { EditIcon } from '../components/icons';
 import { PageHead } from '../components/page_head';
@@ -75,6 +77,12 @@ export function LyricsPage() {
               ]}
             />
             <PageHead title="Lyrics" subtitle={`${song.title} by ${artist.name}`} actions={actions} />
+            {(song.youtube_id || song.has_preview) && (
+              <div className="media_stack">
+                {song.youtube_id && <YoutubeEmbed video_id={song.youtube_id} title={song.title} />}
+                {song.has_preview && <PreviewPlayer key={song.id} song_id={song.id} />}
+              </div>
+            )}
             {lyrics ? (
               <div className="lyrics_text">{lyrics}</div>
             ) : (

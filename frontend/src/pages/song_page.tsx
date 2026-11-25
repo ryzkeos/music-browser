@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { StackTrail } from '../components/stack_trail';
 import { FormModal } from '../components/form_modal';
-import { PreviewPlayer } from '../components/preview_player';
+import { Marquee } from '../components/marquee';
 import { EditIcon, TrashIcon } from '../components/icons';
 import { PageHead } from '../components/page_head';
 import { DetailSkeleton } from '../components/skeleton';
@@ -21,7 +21,9 @@ function InfoItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="info_item">
       <dt>{label}</dt>
-      <dd>{children}</dd>
+      <dd>
+        <Marquee>{children}</Marquee>
+      </dd>
     </div>
   );
 }
@@ -99,13 +101,19 @@ export function SongPage() {
                 <InfoItem label="Producers">{show(song.producers)}</InfoItem>
               </dl>
               {song.description && (
-                <p className="song_description" title={format_text(song.description)}>
-                  {format_text(song.description)}
-                </p>
+                <div className="song_description">
+                  <p>{format_text(song.description)}</p>
+                  {song.description_source && (
+                    <p className="field_hint">
+                      Source:{' '}
+                      <a href={song.description_source} target="_blank" rel="noopener noreferrer">
+                        Wikipedia
+                      </a>
+                    </p>
+                  )}
+                </div>
               )}
             </section>
-
-            {song.has_preview && <PreviewPlayer key={song.id} song_id={song.id} />}
 
             <div className="page_actions">
               {song.has_lyrics || is_admin ? (

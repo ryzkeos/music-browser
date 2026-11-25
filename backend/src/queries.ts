@@ -19,7 +19,7 @@ const genre_cols = 'id, name, description';
 const artist_cols = 'id, genre_id, name, bio, image_url';
 const album_cols = 'id, artist_id, title, year, cover_url';
 const song_summary_cols =
-  'id, artist_id, album_id, title, track_number, duration_seconds, year, writers, producers, description, (length(trim(lyrics)) > 0) AS has_lyrics, (deezer_id IS NOT NULL) AS has_preview';
+  'id, artist_id, album_id, title, track_number, duration_seconds, year, writers, producers, description, description_source, youtube_id, (length(trim(lyrics)) > 0) AS has_lyrics, (deezer_id IS NOT NULL) AS has_preview';
 
 function to_summary(row: Row): SongSummary {
   return { ...(row as unknown as SongSummary), has_lyrics: Boolean(row.has_lyrics), has_preview: Boolean(row.has_preview) };
@@ -208,6 +208,8 @@ export function update_song(id: string, fields: Omit<Song, 'id' | 'artist_id' | 
   exec(
     `UPDATE songs SET album_id = ?, title = ?, track_number = ?, duration_seconds = ?, year = ?, writers = ?, producers = ?, description = ?,
        description_checked_at = ?,
+       wiki_checked_at = ?,
+       description_source = CASE WHEN description = ? THEN description_source ELSE NULL END,
        deezer_id = CASE WHEN title = ? THEN deezer_id ELSE NULL END,
        deezer_checked_at = CASE WHEN title = ? THEN deezer_checked_at ELSE NULL END
      WHERE id = ?`,
@@ -220,6 +222,8 @@ export function update_song(id: string, fields: Omit<Song, 'id' | 'artist_id' | 
     fields.producers,
     fields.description,
     new Date().toISOString(),
+    new Date().toISOString(),
+    fields.description,
     fields.title,
     fields.title,
     id,
@@ -382,4 +386,33 @@ export function count_admins(): number {
 
 export function count_rows(table: 'genres' | 'artists' | 'albums' | 'songs' | 'users'): number {
   return one<{ total: number }>(`SELECT COUNT(*) AS total FROM ${table}`)?.total ?? 0;
+}
+
+export function needs_wiki_lookup(id: string): boolean {
+  const row = one<{ needs: number }>('SELECT (wiki_checked_at IS NULL) AS needs FROM songs WHERE id = ?', id);
+  return Boolean(row?.needs);
+}
+
+export function set_song_wikipedia(id: string, description: string, source: string): void {
+  exec(
+    'UPDATE songs SET description = ?, description_source = ?, description_checked_at = ?, wiki_checked_at = ? WHERE id = ?',
+    description,
+    source,
+    new Date().toISOString(),
+    new Date().toISOString(),
+    id,
+  );
+}
+
+export function mark_wiki_checked(id: string): void {
+  exec('UPDATE songs SET wiki_checked_at = ? WHERE id = ?', new Date().toISOString(), id);
+}
+
+export function needs_youtube_lookup(id: string): boolean {
+  const row = one<{ needs: number }>('SELECT (youtube_checked_at IS NULL) AS needs FROM songs WHERE id = ?', id);
+  return Boolean(row?.needs);
+}
+
+export function set_song_youtube_id(id: string, youtube_id: string | null): void {
+  exec('UPDATE songs SET youtube_id = ?, youtube_checked_at = ? WHERE id = ?', youtube_id, new Date().toISOString(), id);
 }

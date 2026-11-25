@@ -49,4 +49,4 @@ export interface User {
 
 export type PublicUser = Omit<User, 'password_hash'>;
 
-export type SongSummary = Omit<Song, 'lyrics'> & { has_lyrics: boolean; has_preview: boolean };
+export type SongSummary = Omit<Song, 'lyrics'> & { has_lyrics: boolean; has_preview: boolean; description_source: string | null; youtube_id: string | null };

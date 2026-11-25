@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { use_stack, type StackLevel } from '../context/stack_context';
-import { ChevronRightIcon } from './icons';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { use_stack, use_stack_parent, type StackLevel } from '../context/stack_context';
+import { ArrowLeftIcon, ArrowRightIcon, ChevronRightIcon } from './icons';
 
 export type { StackLevel };
 
@@ -19,6 +20,10 @@ export function StackTrail({ levels }: { levels: StackLevel[] }) {
 
 export function StackBar() {
   const { levels, is_active } = use_stack();
+  const parent = use_stack_parent();
+  const { pathname } = useLocation();
+  const back_ref = useRef<{ from: string; to: string } | null>(null);
+  const [forward_to, set_forward_to] = useState<string | null>(null);
   const scroller_ref = useRef<HTMLDivElement>(null);
   const levels_key = levels.map((level) => level.label).join('|');
 
@@ -34,10 +39,17 @@ export function StackBar() {
     return () => observer.disconnect();
   }, [levels_key, is_active]);
 
+  useEffect(() => {
+    const back = back_ref.current;
+    back_ref.current = null;
+    set_forward_to(back && back.to === pathname ? back.from : null);
+  }, [pathname]);
+
   if (!is_active || levels.length === 0) return null;
 
   return (
     <nav className="stack_bar" aria-label="Browsing path">
+      <div className="stack_row">
       <div ref={scroller_ref} className="stack_scroller">
         <ol className="stack_list">
           {levels.map((level, index) => {
@@ -58,6 +70,39 @@ export function StackBar() {
             );
           })}
         </ol>
+      </div>
+      <div className="stack_nav">
+        {parent?.to ? (
+          <Link
+            to={parent.to}
+            className="stack_nav_button"
+            title={`Back to ${parent.label}`}
+            onClick={() => {
+              back_ref.current = { from: pathname, to: parent.to ?? '' };
+            }}
+          >
+            <ArrowLeftIcon className="icon" />
+            Back
+          </Link>
+        ) : (
+          <span className="stack_nav_button" aria-disabled="true">
+            <ArrowLeftIcon className="icon" />
+            Back
+          </span>
+        )}
+        <span className="stack_nav_divider" aria-hidden="true" />
+        {forward_to ? (
+          <Link to={forward_to} className="stack_nav_button" title="Go forward">
+            Forward
+            <ArrowRightIcon className="icon" />
+          </Link>
+        ) : (
+          <span className="stack_nav_button" aria-disabled="true">
+            Forward
+            <ArrowRightIcon className="icon" />
+          </span>
+        )}
+      </div>
       </div>
     </nav>
   );

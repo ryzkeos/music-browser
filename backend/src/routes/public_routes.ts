@@ -1,5 +1,6 @@
 import { ensure_song_description } from '../auto_description.js';
 import { ensure_song_preview } from '../auto_preview.js';
+import { ensure_song_youtube } from '../auto_youtube.js';
 import { get_preview_url } from '../deezer.js';
 import { create_rate_limiter } from '../rate_limit.js';
 import { config } from '../config.js';
@@ -48,7 +49,12 @@ export function register_public_routes(router: Router): void {
   router.add('GET', '/api/songs/:id', async ({ req, res, params }) => {
     get_song_or_404(params.id!);
     const ip = req.socket.remoteAddress ?? 'unknown';
-    await Promise.all([ensure_lyrics(params.id!, ip), ensure_song_description(params.id!, ip), ensure_song_preview(params.id!, ip)]);
+    await Promise.all([
+      ensure_lyrics(params.id!, ip),
+      ensure_song_description(params.id!, ip),
+      ensure_song_preview(params.id!, ip),
+      ensure_song_youtube(params.id!, ip),
+    ]);
     const song = get_song_or_404(params.id!);
     const artist = get_artist_or_404(song.artist_id);
     const genre = get_genre_or_404(artist.genre_id);

@@ -1,8 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { use_stack_parent } from '../context/stack_context';
 import { format_text } from '../lib/text_case';
-import { ArrowLeftIcon } from './icons';
 
 interface PageHeadProps {
   title: string;
@@ -14,17 +11,10 @@ interface PageHeadProps {
 export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps) {
   const [has_image_error, set_has_image_error] = useState(false);
   const show_image = Boolean(image_url) && !has_image_error;
-  const parent = use_stack_parent();
 
   return (
-    <div className="page_head_block">
-      {parent?.to && (
-        <Link to={parent.to} className="page_back" aria-label={`Back to ${parent.label}`} title={`Back to ${parent.label}`}>
-          <ArrowLeftIcon />
-        </Link>
-      )}
-      <div className="page_head">
-        <div className="page_head_main">
+    <div className="page_head">
+      <div className="page_head_main">
         {image_url !== undefined && (
           <div className="page_head_media">
             {show_image ? (
@@ -46,7 +36,6 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
         </div>
       </div>
       {actions && <div className="page_actions">{actions}</div>}
-      </div>
     </div>
   );
 }

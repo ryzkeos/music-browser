@@ -22,7 +22,26 @@ const system_prompt = [
   'Return only the tagline, as plain text on one line, with no quotes, no title, no list and no markdown.',
 ].join(' ');
 
+const song_system_prompt = [
+  'You write professional reference descriptions of songs for a music information website.',
+  'Write two short paragraphs, about 90 to 140 words in total, in a neutral encyclopedic tone.',
+  'Cover the musical style, mood and theme of the song, and its place in the artist catalog when you are sure of it.',
+  'Use simple, plain English. Avoid rare words and avoid em dashes.',
+  'Do not invent facts, chart positions, dates, awards or names. If you are unsure, stay general.',
+  'Return only plain text, with no title, no list and no markdown.',
+].join(' ');
+
 const tagline_max = 120;
+const song_description_max = 1500;
+
+function clean_long(text: string): string {
+  const plain = text
+    .split('\n')
+    .map((line) => line.replace(/[*_`#]/g, '').replace(/\s*[\u2014\u2013]\s*/g, ', ').trim())
+    .filter(Boolean)
+    .join('\n\n');
+  return plain.length > song_description_max ? plain.slice(0, song_description_max).replace(/\s+\S*$/, '').trim() : plain;
+}
 
 function clean(text: string): string {
   const first_line = text.split('\n').map((line) => line.trim()).find(Boolean) ?? '';
@@ -51,12 +70,12 @@ function describe_artist(id: string): string {
 function describe_song(id: string): string {
   const song = get_song_for_description(id);
   if (!song) throw new HttpError(404, 'song not found');
-  return `Write an iconic tagline for the song "${song.title}" by ${song.artist_name}.${song.album_title ? ` Album: ${song.album_title}.` : ''}${song.year ? ` Year: ${song.year}.` : ''}`;
+  return `Write a professional description of the song "${song.title}" by ${song.artist_name}.${song.album_title ? ` Album: ${song.album_title}.` : ''}${song.year ? ` Year: ${song.year}.` : ''}`;
 }
 
 export async function generate_description(kind: DescriptionKind, id: string): Promise<string> {
   const prompt = kind === 'genre' ? describe_genre(id) : kind === 'artist' ? describe_artist(id) : describe_song(id);
-  const text = clean(await generate_text(system_prompt, prompt));
+  const text = kind === 'song' ? clean_long(await generate_text(song_system_prompt, prompt)) : clean(await generate_text(system_prompt, prompt));
   if (!text) throw new HttpError(502, 'the ai service returned no usable text. try again.');
   return text;
 }

@@ -33,6 +33,8 @@ export interface SongSummary {
   description: string;
   has_lyrics: boolean;
   has_preview: boolean;
+  description_source: string | null;
+  youtube_id: string | null;
 }
 
 export type GenreListItem = Genre & { artist_count: number };
