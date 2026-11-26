@@ -1890,7 +1890,7 @@ a.stack_nav_button:hover {
 @media (min-width: 56rem) {
   .profile_layout {
     grid-template-columns: 18rem minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
 }
 
@@ -1907,7 +1907,12 @@ a.stack_nav_button:hover {
 
 .profile_hero {
   align-items: center;
+  justify-content: center;
   text-align: center;
+}
+
+.profile_form .button_block {
+  margin-top: auto;
 }
 
 .profile_identity {
