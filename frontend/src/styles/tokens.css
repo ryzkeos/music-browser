@@ -1,0 +1,60 @@
+:root {
+  color-scheme: dark;
+
+  --font_sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --space_1: 0.25rem;
+  --space_2: 0.5rem;
+  --space_3: 0.75rem;
+  --space_4: 1rem;
+  --space_5: 1.5rem;
+  --space_6: 2rem;
+  --space_7: 3rem;
+
+  --radius_sm: 0.5rem;
+  --radius_md: 0.875rem;
+  --radius_lg: 1.25rem;
+
+  --text_sm: 0.875rem;
+  --text_base: 1rem;
+  --text_lg: 1.25rem;
+  --text_xl: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  --text_hero: clamp(2.5rem, 1.5rem + 6vw, 5.5rem);
+
+  --bg_page: #030304;
+  --bg_surface: rgba(14, 14, 18, 0.74);
+  --bg_raised: rgba(255, 255, 255, 0.05);
+  --bg_form: #121216;
+  --bg_hover: rgba(255, 255, 255, 0.07);
+  --bg_overlay: rgba(0, 0, 0, 0.72);
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border_strong: rgba(255, 255, 255, 0.2);
+
+  --text: #f2f2f5;
+  --text_muted: #a0a0ad;
+
+  --accent: #8b7bff;
+  --accent_hover: #a094ff;
+  --accent_text: #0b0820;
+  --focus_ring: #c4bcff;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #ff7b7b;
+  --info: #60a5fa;
+
+  --shadow_md: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --header_height: 3.5rem;
+  --page_width: 64rem;
+}
+
+:root {
+  --page_pad: var(--space_4);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page_pad: var(--space_6);
+  }
+}
