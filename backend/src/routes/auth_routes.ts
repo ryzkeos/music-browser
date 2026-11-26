@@ -8,7 +8,8 @@ import {
 } from '../auth.js';
 import { HttpError, send_json } from '../http_utils.js';
 import type { Router } from '../router.js';
-import { find_user_by_email, find_user_by_id, set_user_password, update_user_info } from '../queries.js';
+import { find_user_by_email, find_user_by_id, set_user_avatar, set_user_password, update_user_info } from '../queries.js';
+import { delete_upload, detect_image, save_upload } from '../uploads.js';
 import { hash_password, verify_password } from '../passwords.js';
 import {
   check_credentials,
@@ -75,6 +76,40 @@ export function register_auth_routes(router: Router): void {
     const updated = find_user_by_id(current.id);
     send_json(res, 200, { user: updated ? to_public_user(updated) : null });
   });
+
+  router.add(
+    'POST',
+    '/api/profile/avatar',
+    async ({ res, raw, user }) => {
+      if (!user) throw new HttpError(401, 'log in first');
+      if (raw.length === 0) throw new HttpError(400, 'no file received');
+      const kind = detect_image(raw);
+      if (!kind) throw new HttpError(415, 'only png, jpg and webp images are allowed');
+      const current = find_user_by_id(user.id);
+      if (!current) throw new HttpError(401, 'log in first');
+      const url = await save_upload(raw, kind.extension);
+      set_user_avatar(current.id, url);
+      await delete_upload(current.avatar_url);
+      const updated = find_user_by_id(current.id);
+      send_json(res, 200, { user: updated ? to_public_user(updated) : null });
+    },
+    { raw: true },
+  );
+
+  router.add(
+    'DELETE',
+    '/api/profile/avatar',
+    async ({ res, user }) => {
+      if (!user) throw new HttpError(401, 'log in first');
+      const current = find_user_by_id(user.id);
+      if (!current) throw new HttpError(401, 'log in first');
+      set_user_avatar(current.id, '');
+      await delete_upload(current.avatar_url);
+      const updated = find_user_by_id(current.id);
+      send_json(res, 200, { user: updated ? to_public_user(updated) : null });
+    },
+    { body: false },
+  );
 
   router.add(
     'POST',

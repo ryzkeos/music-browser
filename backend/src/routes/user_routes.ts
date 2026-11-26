@@ -1,6 +1,7 @@
 import { HttpError, send_empty, send_json } from '../http_utils.js';
 import { count_admins, delete_user, find_user_by_email, find_user_by_id, list_users, set_user_role, update_user_info } from '../queries.js';
 import type { Router } from '../router.js';
+import { delete_upload } from '../uploads.js';
 import { check_name, normalize_email, to_public_user } from '../users.js';
 
 const admin = { admin: true };
@@ -55,6 +56,7 @@ export function register_user_routes(router: Router): void {
       if (!target) throw new HttpError(404, 'user not found');
       if (target.id === user?.id) throw new HttpError(409, 'you cannot delete your own account');
       delete_user(target.id);
+      await delete_upload(target.avatar_url);
       send_empty(res);
     },
     admin,

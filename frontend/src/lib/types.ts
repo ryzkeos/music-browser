@@ -104,6 +104,7 @@ export interface AppUser {
   id: string;
   email: string;
   name: string;
+  avatar_url: string;
   role: UserRole;
   created_at: string;
 }

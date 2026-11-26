@@ -357,23 +357,24 @@ export function search_all(options: SearchOptions) {
 }
 
 export function list_users(): PublicUser[] {
-  return all('SELECT id, email, name, role, created_at FROM users ORDER BY created_at, email');
+  return all('SELECT id, email, name, avatar_url, role, created_at FROM users ORDER BY created_at, email');
 }
 
 export function find_user_by_email(email: string): User | undefined {
-  return one('SELECT id, email, name, password_hash, role, created_at FROM users WHERE email = ?', email);
+  return one('SELECT id, email, name, avatar_url, password_hash, role, created_at FROM users WHERE email = ?', email);
 }
 
 export function find_user_by_id(id: string): User | undefined {
-  return one('SELECT id, email, name, password_hash, role, created_at FROM users WHERE id = ?', id);
+  return one('SELECT id, email, name, avatar_url, password_hash, role, created_at FROM users WHERE id = ?', id);
 }
 
 export function insert_user(user: User): void {
   exec(
-    'INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO users (id, email, name, avatar_url, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
     user.id,
     user.email,
     user.name ?? '',
+    user.avatar_url ?? '',
     user.password_hash,
     user.role,
     user.created_at,
@@ -382,6 +383,10 @@ export function insert_user(user: User): void {
 
 export function update_user_info(id: string, name: string, email: string): void {
   exec('UPDATE users SET name = ?, email = ? WHERE id = ?', name, email, id);
+}
+
+export function set_user_avatar(id: string, avatar_url: string): void {
+  exec('UPDATE users SET avatar_url = ? WHERE id = ?', avatar_url, id);
 }
 
 export function set_user_password(id: string, password_hash: string): void {

@@ -9,6 +9,8 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  upload_avatar: (file: File) => Promise<void>;
+  remove_avatar: () => Promise<void>;
   update_profile: (payload: { name: string; email: string; current_password?: string; new_password?: string }) => Promise<void>;
 }
 
@@ -56,14 +58,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const upload_avatar = useCallback(async (file: File) => {
+    const session = await api.upload_avatar(file);
+    set_user(session.user);
+  }, []);
+
+  const remove_avatar = useCallback(async () => {
+    const session = await api.remove_avatar();
+    set_user(session.user);
+  }, []);
+
   const logout = useCallback(async () => {
     await api.logout();
     set_user(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, is_admin: user?.role === 'admin', is_ready, login, register, logout, update_profile }),
-    [user, is_ready, login, register, logout, update_profile],
+    () => ({ user, is_admin: user?.role === 'admin', is_ready, login, register, logout, update_profile, upload_avatar, remove_avatar }),
+    [user, is_ready, login, register, logout, update_profile, upload_avatar, remove_avatar],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

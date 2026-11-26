@@ -43,6 +43,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  avatar_url: string;
   password_hash: string;
   role: UserRole;
   created_at: string;

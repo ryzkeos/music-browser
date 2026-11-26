@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { send_json } from './http_utils.js';
@@ -34,6 +34,13 @@ export async function save_upload(buffer: Buffer, extension: string): Promise<st
   const name = `${randomUUID()}.${extension}`;
   await writeFile(path.join(uploads_dir, name), buffer, { flag: 'wx' });
   return `/uploads/${name}`;
+}
+
+export async function delete_upload(url: string): Promise<void> {
+  if (!url.startsWith('/uploads/')) return;
+  const name = url.slice('/uploads/'.length);
+  if (!file_name_pattern.test(name)) return;
+  await rm(path.join(uploads_dir, name), { force: true });
 }
 
 export async function serve_upload(req: IncomingMessage, res: ServerResponse, pathname: string): Promise<void> {

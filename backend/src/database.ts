@@ -59,6 +59,7 @@ const migrations: string[] = [
   `ALTER TABLE songs ADD COLUMN deezer_id TEXT; ALTER TABLE songs ADD COLUMN deezer_checked_at TEXT;`,
   `ALTER TABLE songs ADD COLUMN description_source TEXT; ALTER TABLE songs ADD COLUMN wiki_checked_at TEXT; ALTER TABLE songs ADD COLUMN youtube_id TEXT; ALTER TABLE songs ADD COLUMN youtube_checked_at TEXT;`,
   `ALTER TABLE users ADD COLUMN name TEXT NOT NULL DEFAULT ''; UPDATE users SET name = substr(email, 1, instr(email, '@') - 1);`,
+  `ALTER TABLE users ADD COLUMN avatar_url TEXT NOT NULL DEFAULT '';`,
 ];
 
 mkdirSync(path.dirname(database_file), { recursive: true });

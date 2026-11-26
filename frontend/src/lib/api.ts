@@ -115,6 +115,8 @@ export const api = {
     return request<SearchResults>('GET', `/search?${params.toString()}`);
   },
 
+  upload_avatar: (file: File) => request<{ user: AppUser }>('POST', '/profile/avatar', undefined, file),
+  remove_avatar: () => request<{ user: AppUser }>('DELETE', '/profile/avatar'),
   upload_image: (file: File) => request<{ url: string }>('POST', '/uploads', undefined, file),
 
   save: (resource: Resource, id: string | null, payload: Payload) =>

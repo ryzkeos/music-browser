@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Avatar } from './avatar';
 import type { AppUser } from '../lib/types';
 import { ChevronDownIcon, HomeIcon, LogoutIcon, UploadIcon, UserIcon, UsersIcon } from './icons';
 
@@ -53,7 +54,7 @@ export function AccountMenu({ user, is_admin, is_busy, on_logout }: AccountMenuP
         aria-controls={menu_id}
         onClick={() => set_is_open((open) => !open)}
       >
-        <UserIcon />
+        <Avatar name={user.name || user.email} url={user.avatar_url} size="sm" />
         <span className="account_email" title={user.name || user.email}>
           {user.name || user.email}
         </span>
@@ -76,12 +77,18 @@ export function AccountMenu({ user, is_admin, is_busy, on_logout }: AccountMenuP
             }
           }}
         >
-          <p className="account_summary">
-            <span className="account_summary_email" title={user.email}>
-              {user.name || user.email}
+          <div className="account_summary">
+            <Avatar name={user.name || user.email} url={user.avatar_url} size="md" />
+            <span className="account_summary_text">
+              <span className="account_summary_email" title={user.name || user.email}>
+                {user.name || user.email}
+              </span>
+              <span className="account_summary_sub" title={user.email}>
+                {user.email}
+              </span>
             </span>
             <span className="badge">{is_admin ? 'Admin' : 'User'}</span>
-          </p>
+          </div>
           <Link to="/browse" role="menuitem" className="menu_item">
             <HomeIcon />
             Home

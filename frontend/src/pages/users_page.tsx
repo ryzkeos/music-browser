@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
+import { Avatar } from '../components/avatar';
 import { BackButton } from '../components/back_button';
 import { FormModal } from '../components/form_modal';
 import { EmptyState } from '../components/empty_state';
@@ -85,8 +86,11 @@ export function UsersPage() {
                     return (
                       <tr key={row.id}>
                         <td className="cell_truncate" title={row.name}>
-                          {show(row.name)}
-                          {is_self && <span className="badge badge_small">You</span>}
+                          <span className="user_cell">
+                            <Avatar name={row.name || row.email} url={row.avatar_url} size="sm" />
+                            <span className="cell_truncate">{show(row.name)}</span>
+                            {is_self && <span className="badge badge_small">You</span>}
+                          </span>
                         </td>
                         <td className="cell_truncate" title={row.email}>
                           {row.email}
