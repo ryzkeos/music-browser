@@ -87,6 +87,7 @@ Published: November 2026
 - v0.23: image field fix, balanced mobile buttons (lone buttons span the row, smaller sizes), centered track numbers
 - v0.24: image field card with file name, size and path, buttons under the image
 - v0.25: cors for other devices on the network, cookie secure flag only over https, vite allowed hosts, cover image matches the file info height
+- v0.26: large cover images no longer stretch the image field card
 - v0.17: cleaner login and sign up page: no duplicate top tabs, centered title and text, password rules help icon, errors only under the field they belong to
 - v0.16: stack trail reads left to right, is centered across the full screen width, chips are at most 20% of the screen wide, and it scrolls sideways on small screens
 - v0.15: text casing rule (one or two sentences in Title Case, three or more in sentence case), backend on port 4001, frontend on port 6001, both on 0.0.0.0

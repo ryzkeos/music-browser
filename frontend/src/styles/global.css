@@ -1260,10 +1260,12 @@ textarea {
 .image_field_preview {
   display: grid;
   place-items: center;
+  position: relative;
   align-self: stretch;
   aspect-ratio: 1 / 1;
   min-width: 5rem;
   min-height: 5rem;
+  max-width: 9rem;
   overflow: hidden;
   border: 1px solid var(--border_strong);
   border-radius: var(--radius_sm);
@@ -1271,9 +1273,10 @@ textarea {
 }
 
 .image_field_preview img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 0;
   object-fit: cover;
 }
 
