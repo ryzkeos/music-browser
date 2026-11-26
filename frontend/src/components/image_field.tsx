@@ -70,15 +70,21 @@ export function ImageField({ label, value, on_change, on_busy_change }: ImageFie
             type="file"
             accept="image/png,image/jpeg,image/webp"
             className="visually_hidden"
-            aria-labelledby={`${id}-label`}
-            aria-describedby={error ? `${id}-error` : undefined}
+            tabIndex={-1}
+            aria-hidden="true"
             disabled={is_uploading}
             onChange={(event) => void handle_file(event.target.files?.[0])}
           />
-          <label htmlFor={id} className={`button${is_uploading ? ' button_disabled' : ''}`} aria-disabled={is_uploading || undefined}>
+          <button
+            type="button"
+            className="button"
+            disabled={is_uploading}
+            aria-describedby={error ? `${id}-error` : undefined}
+            onClick={() => input_ref.current?.click()}
+          >
             {is_uploading && <span className="spinner" aria-hidden="true" />}
             {is_uploading ? 'Uploading…' : value ? 'Replace Image' : 'Choose Image'}
-          </label>
+          </button>
           {value && !is_uploading && (
             <button type="button" className="button" onClick={() => on_change('')}>
               Remove
