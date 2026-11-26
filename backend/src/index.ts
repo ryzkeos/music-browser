@@ -1,5 +1,6 @@
 import './network.js';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { apply_cors } from './cors.js';
 import { cookie_name, verify_token } from './auth.js';
 import { config } from './config.js';
 import {
@@ -55,6 +56,9 @@ const server = createServer(async (req, res) => {
   set_security_headers(res);
   try {
     const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+    if (pathname.startsWith('/api/') || pathname.startsWith('/uploads/')) {
+      if (apply_cors(req, res)) return;
+    }
     if (pathname.startsWith('/api/')) {
       await handle_api(req, res, pathname);
     } else if ((req.method === 'GET' || req.method === 'HEAD') && pathname.startsWith('/uploads/')) {

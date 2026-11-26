@@ -1252,16 +1252,18 @@ textarea {
 
 .image_field_row {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
   gap: var(--space_4);
 }
 
 .image_field_preview {
   display: grid;
   place-items: center;
-  width: 6rem;
-  height: 6rem;
+  align-self: stretch;
+  aspect-ratio: 1 / 1;
+  min-width: 5rem;
+  min-height: 5rem;
   overflow: hidden;
   border: 1px solid var(--border_strong);
   border-radius: var(--radius_sm);
@@ -1271,6 +1273,7 @@ textarea {
 .image_field_preview img {
   width: 100%;
   height: 100%;
+  min-height: 0;
   object-fit: cover;
 }
 
@@ -1799,13 +1802,8 @@ a.stack_nav_button:hover {
     height: 2.5rem;
   }
 
-  .image_field_row {
-    grid-template-columns: 5rem minmax(0, 1fr);
-  }
-
-  .image_field_preview {
-    width: 5rem;
-    height: 5rem;
+  .image_field_details {
+    gap: var(--space_1);
   }
 
   .page_actions > .button,

@@ -27,6 +27,8 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE = `${(import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')}/api`;
+
 const FALLBACK_MESSAGE = 'something went wrong. please try again.';
 const NETWORK_MESSAGE = 'cannot reach the server. check your connection and try again.';
 
@@ -44,9 +46,9 @@ export function error_message(error: unknown): string {
 async function request<T>(method: string, path: string, body?: unknown, file?: File): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method,
-      credentials: 'same-origin',
+      credentials: 'include',
       headers: file ? { 'Content-Type': file.type } : body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
       body: file ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });

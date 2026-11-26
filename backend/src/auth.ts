@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { IncomingMessage } from 'node:http';
 import { config } from './config.js';
 import { create_rate_limiter } from './rate_limit.js';
 
@@ -27,16 +28,20 @@ export function verify_token(token: string | undefined): string | null {
   return Number(expires_at) > Date.now() ? user_id : null;
 }
 
-function cookie_parts(value: string, max_age: number): string {
+function cookie_parts(value: string, max_age: number, secure: boolean): string {
   const parts = [`${cookie_name}=${value}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${max_age}`];
-  if (config.is_production) parts.push('Secure');
+  if (secure) parts.push('Secure');
   return parts.join('; ');
 }
 
-export function session_cookie(token: string): string {
-  return cookie_parts(token, Math.floor(config.session_ttl_ms / 1000));
+export function is_https(req: IncomingMessage): boolean {
+  return Boolean((req.socket as { encrypted?: boolean }).encrypted) || req.headers['x-forwarded-proto'] === 'https';
 }
 
-export function clear_session_cookie(): string {
-  return cookie_parts('', 0);
+export function session_cookie(token: string, secure: boolean): string {
+  return cookie_parts(token, Math.floor(config.session_ttl_ms / 1000), secure);
+}
+
+export function clear_session_cookie(secure: boolean): string {
+  return cookie_parts('', 0, secure);
 }

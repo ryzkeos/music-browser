@@ -50,6 +50,8 @@ Importing: log in as admin, open Import, search an artist and import. It adds th
 
 Song descriptions come from Wikipedia when an article exists (credited on the page), otherwise from the AI. For the YouTube player on the lyrics page, set `YOUTUBE_API_KEY` in `backend/.env` (YouTube Data API v3 key, free quota). Without it the player is skipped.
 
+Other devices: open `http://<computer_ip>:6001`. To call the backend directly from another origin, set `VITE_API_URL` in the frontend and add the frontend address to `CORS_ORIGINS` in `backend/.env` (private network origins are allowed by default, turn off with `CORS_ALLOW_LAN=false`).
+
 Artist images: set `THEAUDIODB_API_KEY` and `FANART_API_KEY` in `backend/.env` (free keys from theaudiodb.com and fanart.tv). Images are looked up in that order by MusicBrainz id, then on Deezer by exact name, which needs no key. New imports get an image automatically. On the Import page, Fetch Missing Artist Images fills the rest, 40 artists per press. Images are linked from those sites, not copied.
 
 Song previews: when a song is first opened, the server looks for it on Deezer (exact artist and title match, no key needed) and remembers the track id. A Play 30 Second Preview button then appears on the song page. The audio link is fetched fresh each time because Deezer links expire. Previews are only 30 seconds. If you rename a song, it is looked up again.
@@ -84,6 +86,7 @@ Published: November 2026
 - v0.22: profile page (edit name, email, password), home and profile in the account menu, manage users edit and role icons, back buttons, sliding tool button text
 - v0.23: image field fix, balanced mobile buttons (lone buttons span the row, smaller sizes), centered track numbers
 - v0.24: image field card with file name, size and path, buttons under the image
+- v0.25: cors for other devices on the network, cookie secure flag only over https, vite allowed hosts, cover image matches the file info height
 - v0.17: cleaner login and sign up page: no duplicate top tabs, centered title and text, password rules help icon, errors only under the field they belong to
 - v0.16: stack trail reads left to right, is centered across the full screen width, chips are at most 20% of the screen wide, and it scrolls sideways on small screens
 - v0.15: text casing rule (one or two sentences in Title Case, three or more in sentence case), backend on port 4001, frontend on port 6001, both on 0.0.0.0

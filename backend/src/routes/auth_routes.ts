@@ -1,5 +1,6 @@
 import {
   clear_session_cookie,
+  is_https,
   create_token,
   login_limiter,
   register_limiter,
@@ -32,7 +33,7 @@ export function register_auth_routes(router: Router): void {
     const password = check_password_rules(body.password);
     if (find_user_by_email(email)) throw new HttpError(409, 'an account with this email already exists');
     const created = await create_user(email, name, password, 'user');
-    res.setHeader('Set-Cookie', session_cookie(create_token(created.id)));
+    res.setHeader('Set-Cookie', session_cookie(create_token(created.id), is_https(req)));
     send_json(res, 201, { user: to_public_user(created) });
   });
 
@@ -47,7 +48,7 @@ export function register_auth_routes(router: Router): void {
       throw new HttpError(401, 'invalid email or password');
     }
     login_limiter.clear(ip);
-    res.setHeader('Set-Cookie', session_cookie(create_token(matched.id)));
+    res.setHeader('Set-Cookie', session_cookie(create_token(matched.id), is_https(req)));
     send_json(res, 200, { user: to_public_user(matched) });
   });
 
@@ -78,8 +79,8 @@ export function register_auth_routes(router: Router): void {
   router.add(
     'POST',
     '/api/auth/logout',
-    async ({ res }) => {
-      res.setHeader('Set-Cookie', clear_session_cookie());
+    async ({ req, res }) => {
+      res.setHeader('Set-Cookie', clear_session_cookie(is_https(req)));
       send_json(res, 200, { user: null });
     },
     { body: false },
