@@ -650,7 +650,7 @@ textarea {
 
 .song_number {
   color: var(--text_muted);
-  text-align: right;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1235,9 +1235,16 @@ textarea {
   font-size: var(--text_sm);
 }
 
+.image_field {
+  position: relative;
+  margin-top: var(--space_5);
+}
+
 .image_field_row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space_4);
 }
 
@@ -1262,8 +1269,13 @@ textarea {
 .image_field_actions {
   position: relative;
   display: flex;
+  flex: 1 1 12rem;
   flex-wrap: wrap;
   gap: var(--space_2);
+}
+
+.image_field_actions > .button {
+  flex: 1 1 auto;
 }
 
 .stack_bar {
@@ -1722,3 +1734,31 @@ a.stack_nav_button:hover {
   height: 1.4rem;
 }
 
+
+@media (max-width: 40rem) {
+  .button {
+    min-height: 2.5rem;
+    padding: 0 var(--space_3);
+    font-size: var(--text_sm);
+  }
+
+  .button_large {
+    min-height: 3rem;
+    padding: 0 var(--space_4);
+    font-size: 1rem;
+  }
+
+  .icon_button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .page_actions > .button,
+  .modal_footer > .button {
+    flex: 1 1 auto;
+  }
+
+  .state_box > .button {
+    align-self: stretch;
+  }
+}

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api, error_message } from '../lib/api';
 
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -17,6 +17,10 @@ export function ImageField({ label, value, on_change, on_busy_change }: ImageFie
   const [is_uploading, set_is_uploading] = useState(false);
   const [error, set_error] = useState<string | null>(null);
   const [has_preview_error, set_has_preview_error] = useState(false);
+
+  useEffect(() => {
+    set_has_preview_error(false);
+  }, [value]);
 
   const handle_file = async (file: File | undefined) => {
     if (!file) return;
@@ -45,7 +49,7 @@ export function ImageField({ label, value, on_change, on_busy_change }: ImageFie
   };
 
   return (
-    <div className="field image_field">
+    <div className="image_field">
       <span className="image_field_label" id={`${id}-label`}>
         {label}
       </span>
@@ -71,7 +75,7 @@ export function ImageField({ label, value, on_change, on_busy_change }: ImageFie
             disabled={is_uploading}
             onChange={(event) => void handle_file(event.target.files?.[0])}
           />
-          <label htmlFor={id} className={`button${is_uploading ? ' button_disabled' : ''}`}>
+          <label htmlFor={id} className={`button${is_uploading ? ' button_disabled' : ''}`} aria-disabled={is_uploading || undefined}>
             {is_uploading && <span className="spinner" aria-hidden="true" />}
             {is_uploading ? 'Uploading…' : value ? 'Replace Image' : 'Choose Image'}
           </label>
