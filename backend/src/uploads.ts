@@ -43,14 +43,18 @@ export async function serve_upload(req: IncomingMessage, res: ServerResponse, pa
     return;
   }
   const target = path.join(uploads_dir, name);
+  let size: number;
   try {
-    if (!(await stat(target)).isFile()) throw new Error('not a file');
+    const info = await stat(target);
+    if (!info.isFile()) throw new Error('not a file');
+    size = info.size;
   } catch {
     send_json(res, 404, { error: 'not found' });
     return;
   }
   res.writeHead(200, {
     'Content-Type': mime_by_extension[path.extname(name).slice(1)] ?? 'application/octet-stream',
+    'Content-Length': size,
     'Cache-Control': 'public, max-age=31536000, immutable',
     'Content-Security-Policy': "default-src 'none'",
   });
