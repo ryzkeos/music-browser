@@ -141,3 +141,7 @@ Regular visitors can sign up with an email and a password to get a read only acc
 ### v0.28 (2026-11-26)
 
 - Made the profile cards share the same height on desktop.
+
+### v0.29 (2026-11-29)
+
+- The stack trail is now a real push and pop stack. Opening a page pushes it, Back pops it and Forward brings it back.
