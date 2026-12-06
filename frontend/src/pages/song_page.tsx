@@ -5,8 +5,8 @@ import { StackTrail } from '../components/stack_trail';
 import { FormModal } from '../components/form_modal';
 import { Marquee } from '../components/marquee';
 import { EditIcon, TrashIcon } from '../components/icons';
-import { PageHead } from '../components/page_head';
-import { DetailSkeleton } from '../components/skeleton';
+import { HeroBanner } from '../components/hero_banner';
+import { HeroSkeleton } from '../components/skeleton';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { use_async } from '../hooks/use_async';
@@ -15,6 +15,7 @@ import { use_document_title } from '../hooks/use_document_title';
 import { api } from '../lib/api';
 import { song_fields, song_initial, song_payload } from '../lib/forms';
 import { format_duration, show } from '../lib/format';
+import { genre_hue } from '../lib/genre_theme';
 import { format_text } from '../lib/text_case';
 
 function InfoItem({ label, children }: { label: string; children: ReactNode }) {
@@ -40,7 +41,7 @@ export function SongPage() {
   use_document_title(state.data?.song.title ?? null);
 
   return (
-    <AsyncView state={state} skeleton={<DetailSkeleton />}>
+    <AsyncView state={state} skeleton={<HeroSkeleton />}>
       {({ song, artist, genre, album, artist_albums }) => {
         const actions = is_admin ? (
           <>
@@ -78,7 +79,22 @@ export function SongPage() {
                 { label: song.title },
               ]}
             />
-            <PageHead title={song.title} subtitle={`By ${artist.name}`} actions={actions} />
+            <HeroBanner
+              eyebrow="Song"
+              title={song.title}
+              byline={
+                <>
+                  By <Link to={`/artists/${artist.id}`}>{artist.name}</Link>
+                </>
+              }
+              hue={genre_hue(genre.name)}
+              stats={[
+                ...(song.duration_seconds !== null ? [{ label: 'Length', value: format_duration(song.duration_seconds) }] : []),
+                ...(song.year ? [{ label: 'Year', value: String(song.year) }] : []),
+                ...(song.track_number ? [{ label: 'Track', value: song.track_number }] : []),
+              ]}
+              actions={actions}
+            />
 
             <section className="section" aria-labelledby="info_heading">
               <h2 id="info_heading" className="section_title">

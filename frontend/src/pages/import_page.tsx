@@ -4,7 +4,7 @@ import { BackButton } from '../components/back_button';
 import { Marquee } from '../components/marquee';
 import { ChevronDownIcon } from '../components/icons';
 import { EmptyState } from '../components/empty_state';
-import { PageHead } from '../components/page_head';
+import { HeroBanner } from '../components/hero_banner';
 import { CardGridSkeleton } from '../components/skeleton';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
@@ -211,7 +211,8 @@ export function ImportPage() {
 
   return (
     <>
-      <PageHead
+      <HeroBanner
+        eyebrow="Admin"
         title="Import Music Informations"
         actions={<BackButton />}
         subtitle="Search an artist, then import their genre, albums, songs and credits. Lyrics are fetched automatically the first time someone opens a song."

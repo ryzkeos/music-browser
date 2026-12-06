@@ -6,8 +6,8 @@ import { EmptyState } from '../components/empty_state';
 import { EntityCard } from '../components/entity_card';
 import { FormModal } from '../components/form_modal';
 import { PlusIcon } from '../components/icons';
-import { PageHead } from '../components/page_head';
-import { CardGridSkeleton, DetailSkeleton } from '../components/skeleton';
+import { HeroBanner } from '../components/hero_banner';
+import { CardGridSkeleton, HeroSkeleton } from '../components/skeleton';
 import { SongRow } from '../components/song_row';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
@@ -24,6 +24,7 @@ import {
   song_payload,
 } from '../lib/forms';
 import { plural } from '../lib/format';
+import { genre_hue } from '../lib/genre_theme';
 import type { AlbumListItem, SongSummary } from '../lib/types';
 
 type Dialog = { kind: 'album'; album: AlbumListItem | null } | { kind: 'song'; song: SongSummary | null } | null;
@@ -42,7 +43,7 @@ export function ArtistPage() {
       state={state}
       skeleton={
         <>
-          <DetailSkeleton />
+          <HeroSkeleton />
           <CardGridSkeleton count={3} />
         </>
       }
@@ -71,11 +72,24 @@ export function ArtistPage() {
                 { label: artist.name },
               ]}
             />
-            <PageHead title={artist.name} subtitle={artist.bio || undefined} image_url={artist.image_url} actions={actions} />
+            <HeroBanner
+              eyebrow="Artist"
+              title={artist.name}
+              subtitle={artist.bio || undefined}
+              hue={genre_hue(genre.name)}
+              image_url={artist.image_url}
+              image_shape="round"
+              stats={[
+                { label: 'Albums', value: albums.length },
+                { label: 'Songs', value: songs.length },
+              ]}
+              actions={actions}
+            />
 
             <section className="section" aria-labelledby="albums_heading">
               <h2 id="albums_heading" className="section_title">
                 Albums
+                <span className="section_count">{albums.length}</span>
               </h2>
               {albums.length === 0 ? (
                 <EmptyState title="No Albums Yet" message="This artist has no albums listed." />
@@ -114,6 +128,7 @@ export function ArtistPage() {
             <section className="section" aria-labelledby="songs_heading">
               <h2 id="songs_heading" className="section_title">
                 Songs
+                <span className="section_count">{songs.length}</span>
               </h2>
               {songs.length === 0 ? (
                 <EmptyState title="No Songs Yet" message="This artist has no songs listed." />
