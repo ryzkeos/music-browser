@@ -4,6 +4,7 @@ import { use_ui } from '../context/ui_context';
 import { use_busy } from '../hooks/use_busy';
 import { error_message } from '../lib/api';
 import { AccountMenu } from './account_menu';
+import { LogoMark } from './logo_mark';
 import { SearchBox } from './search_box';
 
 export function AppHeader() {
@@ -25,7 +26,8 @@ export function AppHeader() {
     <header className="app_header">
       <div className="app_header_inner">
         <Link to="/browse" className="app_title">
-          Music Browser
+          <LogoMark />
+          <span>Music Browser</span>
         </Link>
         <SearchBox />
         <div className="header_actions">

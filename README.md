@@ -145,3 +145,11 @@ Regular visitors can sign up with an email and a password to get a read only acc
 ### v0.29 (2026-11-29)
 
 - The stack trail is now a real push and pop stack. Opening a page pushes it, Back pops it and Forward brings it back.
+
+### v0.30 (2026-12-07)
+
+- Redesigned the cover page with a gradient title, genre quick links and library totals.
+- Redesigned the genres page with a hero panel, stats, filter, sort and colored genre tiles.
+- Redesigned the genre page with a hero, stats, artist filter and sort, and round artist photos.
+- Added a logo mark, the `/` shortcut to focus search, softer card hover effects and matching loading skeletons.
+

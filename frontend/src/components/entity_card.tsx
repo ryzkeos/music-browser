@@ -11,6 +11,7 @@ interface EntityCardProps {
   meta?: string;
   image_url?: string;
   with_media?: boolean;
+  media_shape?: 'square' | 'round';
   is_busy?: boolean;
   on_edit?: () => void;
   on_delete?: () => void;
@@ -24,6 +25,7 @@ export function EntityCard({
   meta,
   image_url,
   with_media = false,
+  media_shape = 'square',
   is_busy = false,
   on_edit,
   on_delete,
@@ -34,7 +36,7 @@ export function EntityCard({
   return (
     <article className="entity_card">
       {with_media && (
-        <div className="card_media">
+        <div className={`card_media${media_shape === 'round' ? ' card_media_round' : ''}`}>
           {show_image ? (
             <img src={image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => set_has_image_error(true)} />
           ) : (

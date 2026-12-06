@@ -9,6 +9,10 @@ export function plural(count: number, noun: string): string {
   return `${count} ${count === 1 ? noun : `${noun}s`}`;
 }
 
+export function format_count(value: number): string {
+  return new Intl.NumberFormat().format(value);
+}
+
 export function format_duration(seconds: number | null): string {
   if (seconds === null || seconds === undefined) return EMPTY_VALUE;
   const minutes = Math.floor(seconds / 60);
