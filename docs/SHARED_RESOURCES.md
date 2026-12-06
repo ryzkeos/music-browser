@@ -61,3 +61,9 @@ Things other agents should reuse instead of recreating.
 - `components/entity_card.tsx`, `song_row.tsx`, `page_head.tsx`, `breadcrumbs.tsx`, `empty_state.tsx`, `async_view.tsx`, `skeleton.tsx`
 - `hooks/use_async.ts`, `use_busy.ts`, `use_delete.ts`, `use_document_title.ts`
 - `styles/tokens.css`: all colors, spacing and radius tokens, light and dark. Components must use tokens only
+- `lib/genre_theme.ts`: genre_hue maps a name to a stable hue, hue_style builds the `--hue` and `--delay` inline style. Genre colors come from this, never hardcode them
+- `components/hero_banner.tsx` (page header panel with eyebrow, title, stats and actions), `stat_bar.tsx`, `list_toolbar.tsx` (filter box, sort chips and result count), `genre_tile.tsx`, `logo_mark.tsx`
+- `components/skeleton.tsx`: TileGridSkeleton and HeroSkeleton match the new genre layout
+- `lib/format.ts`: format_count for numbers with separators
+- `components/entity_card.tsx`: `media_shape="round"` gives circular artist images
+- `styles/tokens.css`: gradient, glow, motion and `--hue_default` tokens for the new panels

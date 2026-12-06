@@ -19,3 +19,19 @@ export function DetailSkeleton() {
     </div>
   );
 }
+
+export function TileGridSkeleton({ count = 8 }: { count?: number }) {
+  return (
+    <ul className="genre_grid" role="status" aria-label="Loading" aria-busy="true">
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index}>
+          <div className="skeleton skeleton_tile" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function HeroSkeleton() {
+  return <div className="skeleton skeleton_hero" role="status" aria-label="Loading" aria-busy="true" />;
+}
