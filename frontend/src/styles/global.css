@@ -2163,12 +2163,12 @@ a.stack_nav_button:hover {
 
 .hero_subtitle {
   display: -webkit-box;
-  max-width: 52ch;
+  max-width: 60ch;
   overflow: hidden;
   color: var(--text_muted);
   overflow-wrap: anywhere;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
 }
 
@@ -2571,4 +2571,198 @@ a.stack_nav_button:hover {
 .cover_stats {
   color: var(--text_muted);
   font-size: var(--text_sm);
+}
+
+.hero_main {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space_5);
+  min-width: 0;
+}
+
+.hero_main > .hero_body {
+  flex: 1 1 14rem;
+}
+
+.hero_media {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 6.5rem;
+  height: 6.5rem;
+  overflow: hidden;
+  border-radius: var(--radius_md);
+  background: var(--bg_raised);
+  box-shadow: var(--shadow_lift), 0 0 0 1px var(--border_strong);
+}
+
+@media (min-width: 40rem) {
+  .hero_media {
+    width: 9.5rem;
+    height: 9.5rem;
+  }
+}
+
+.hero_media_round {
+  border-radius: 50%;
+}
+
+.hero_media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero_byline {
+  color: var(--text_muted);
+}
+
+.hero_byline a {
+  color: hsl(var(--hue) 85% 80%);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.section_count {
+  margin-left: var(--space_2);
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg_raised);
+  color: var(--text_muted);
+  font-size: var(--text_sm);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.info_grid {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: var(--space_3);
+}
+
+.info_item {
+  padding: var(--space_3) var(--space_4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius_md);
+  background: var(--bg_surface);
+  transition: border-color var(--duration_fast);
+}
+
+.info_item:hover {
+  border-color: var(--border_strong);
+}
+
+.info_item dt {
+  font-size: var(--text_eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.song_description {
+  padding: var(--space_4) var(--space_5);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius_md);
+  background: var(--bg_surface);
+  color: var(--text);
+}
+
+.lyrics_text {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: var(--space_6) var(--space_5);
+  border-left: 3px solid var(--accent);
+  background: var(--bg_surface);
+  font-size: clamp(1.05rem, 1rem + 0.5vw, 1.35rem);
+  line-height: 1.9;
+}
+
+.song_row {
+  transition: background-color var(--duration_fast);
+}
+
+.song_row:hover .song_number {
+  color: var(--accent);
+}
+
+.song_row:hover .song_title {
+  color: var(--accent_hover);
+}
+
+.result_list li {
+  transition: background-color var(--duration_fast);
+}
+
+.result_list li:hover {
+  background: var(--bg_hover);
+}
+
+.result_list a {
+  color: var(--text);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.not_found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space_3);
+  padding: var(--space_7) var(--space_4);
+  text-align: center;
+}
+
+.not_found_code {
+  font-size: var(--text_hero);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .not_found_code {
+    background: var(--gradient_accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.auth_card {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--border_strong);
+  box-shadow: var(--shadow_lift), 0 0 80px var(--accent_soft);
+  animation: rise_in var(--duration_base) var(--ease_out) backwards;
+}
+
+.auth_logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space_3);
+}
+
+.auth_logo .logo_mark {
+  width: 3rem;
+  height: 3rem;
+}
+
+.profile_hero,
+.profile_form,
+.panel {
+  border-color: var(--border_strong);
+  box-shadow: var(--shadow_md);
+}
+
+.data_table tbody tr {
+  transition: background-color var(--duration_fast);
+}
+
+.data_table tbody tr:hover {
+  background: var(--bg_hover);
 }

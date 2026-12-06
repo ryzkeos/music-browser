@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { EmptyState } from '../components/empty_state';
-import { PageHead } from '../components/page_head';
+import { HeroBanner } from '../components/hero_banner';
 import { CardGridSkeleton } from '../components/skeleton';
 import { use_async } from '../hooks/use_async';
 import { use_document_title } from '../hooks/use_document_title';
@@ -21,10 +21,13 @@ function is_search_type(value: string): value is SearchType {
   return TYPE_OPTIONS.some((option) => option.value === value && value !== '');
 }
 
-function ResultGroup({ title, children }: { title: string; children: ReactNode }) {
+function ResultGroup({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   return (
     <section className="section">
-      <h2 className="section_title">{title}</h2>
+      <h2 className="section_title">
+        {title}
+        <span className="section_count">{count}</span>
+      </h2>
       <ul className="result_list">{children}</ul>
     </section>
   );
@@ -38,7 +41,7 @@ function Results({ results }: { results: SearchResults }) {
   return (
     <>
       {results.genres.length > 0 && (
-        <ResultGroup title="Genres">
+        <ResultGroup title="Genres" count={results.genres.length}>
           {results.genres.map((genre) => (
             <li key={genre.id}>
               <Link to={`/genres/${genre.id}`}>{genre.name}</Link>
@@ -47,7 +50,7 @@ function Results({ results }: { results: SearchResults }) {
         </ResultGroup>
       )}
       {results.artists.length > 0 && (
-        <ResultGroup title="Artists">
+        <ResultGroup title="Artists" count={results.artists.length}>
           {results.artists.map((artist) => (
             <li key={artist.id}>
               <Link to={`/artists/${artist.id}`}>{artist.name}</Link>
@@ -57,7 +60,7 @@ function Results({ results }: { results: SearchResults }) {
         </ResultGroup>
       )}
       {results.albums.length > 0 && (
-        <ResultGroup title="Albums">
+        <ResultGroup title="Albums" count={results.albums.length}>
           {results.albums.map((album) => (
             <li key={album.id}>
               <Link to={`/albums/${album.id}`}>{album.title}</Link>
@@ -67,7 +70,7 @@ function Results({ results }: { results: SearchResults }) {
         </ResultGroup>
       )}
       {results.songs.length > 0 && (
-        <ResultGroup title="Songs">
+        <ResultGroup title="Songs" count={results.songs.length}>
           {results.songs.map((song) => (
             <li key={song.id}>
               <Link to={`/songs/${song.id}`}>{song.title}</Link>
@@ -98,7 +101,11 @@ export function SearchPage() {
 
   return (
     <>
-      <PageHead title="Search" subtitle={is_valid ? `Results for "${query}"` : 'Type at least 2 characters in the search box.'} />
+      <HeroBanner
+        eyebrow="Find Anything"
+        title="Search"
+        subtitle={is_valid ? `Results for "${query}"` : 'Type at least 2 characters in the search box.'}
+      />
       <div className="filter_row" role="group" aria-label="Filter by type">
         {TYPE_OPTIONS.map((option) => (
           <button

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthField } from '../components/auth_field';
 import { Modal } from '../components/modal';
 import { EmptyState } from '../components/empty_state';
+import { LogoMark } from '../components/logo_mark';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { use_document_title } from '../hooks/use_document_title';
@@ -90,6 +91,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <form className="auth_card" noValidate onSubmit={handle_submit} aria-busy={is_submitting}>
+      <div className="auth_logo">
+        <LogoMark />
+      </div>
       <h1 className="auth_title">{is_signup ? 'Create Account' : 'Welcome Back'}</h1>
       <p className="page_subtitle">
         {format_text(

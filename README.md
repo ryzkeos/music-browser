@@ -153,3 +153,8 @@ Regular visitors can sign up with an email and a password to get a read only acc
 - Redesigned the genre page with a hero, stats, artist filter and sort, and round artist photos.
 - Added a logo mark, the `/` shortcut to focus search, softer card hover effects and matching loading skeletons.
 
+### v0.31 (2026-12-07)
+
+- Upgraded every page to the new hero header: artist, album, song, lyrics, search, profile, users and import.
+- Added tinted information tiles, a readable lyrics column, section counts, a new 404 page and a glowing log in card.
+

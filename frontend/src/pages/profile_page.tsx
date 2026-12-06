@@ -4,7 +4,7 @@ import { AvatarUploader } from '../components/avatar_uploader';
 import { AuthField } from '../components/auth_field';
 import { BackButton } from '../components/back_button';
 import { EmptyState } from '../components/empty_state';
-import { PageHead } from '../components/page_head';
+import { HeroBanner } from '../components/hero_banner';
 import { CardGridSkeleton } from '../components/skeleton';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
@@ -103,7 +103,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHead title="Profile" subtitle="Change your name, email or password." actions={<BackButton />} />
+      <HeroBanner eyebrow="Account" title="Profile" subtitle="Change your name, email or password." actions={<BackButton />} />
       <div className="profile_layout">
         <aside className="profile_hero">
           <AvatarUploader name={user.name || user.email} url={user.avatar_url} />

@@ -67,3 +67,4 @@ Things other agents should reuse instead of recreating.
 - `lib/format.ts`: format_count for numbers with separators
 - `components/entity_card.tsx`: `media_shape="round"` gives circular artist images
 - `styles/tokens.css`: gradient, glow, motion and `--hue_default` tokens for the new panels
+- `components/hero_banner.tsx` now takes `image_url`, `image_shape`, `byline` and string or number stats. It replaces `page_head.tsx` on every page, so reuse it for new pages

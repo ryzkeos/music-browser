@@ -6,7 +6,7 @@ import { BackButton } from '../components/back_button';
 import { FormModal } from '../components/form_modal';
 import { EmptyState } from '../components/empty_state';
 import { EditIcon, ShieldIcon, TrashIcon, UserIcon } from '../components/icons';
-import { PageHead } from '../components/page_head';
+import { HeroBanner } from '../components/hero_banner';
 import { CardGridSkeleton } from '../components/skeleton';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
@@ -64,7 +64,12 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHead title="Manage Users" subtitle="Everyone with an account. Admins can add and change information." actions={<BackButton />} />
+      <HeroBanner
+        eyebrow="Admin"
+        title="Manage Users"
+        subtitle="Everyone with an account. Admins can add and change information."
+        actions={<BackButton />}
+      />
       <AsyncView state={state} skeleton={<CardGridSkeleton count={2} />}>
         {(users) => (
           <section className="section" aria-label="User list">

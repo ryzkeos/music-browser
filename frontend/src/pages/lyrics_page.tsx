@@ -7,8 +7,8 @@ import { PreviewPlayer } from '../components/preview_player';
 import { YoutubeEmbed } from '../components/youtube_embed';
 import { FormModal } from '../components/form_modal';
 import { EditIcon } from '../components/icons';
-import { PageHead } from '../components/page_head';
-import { DetailSkeleton } from '../components/skeleton';
+import { HeroBanner } from '../components/hero_banner';
+import { HeroSkeleton } from '../components/skeleton';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { use_async } from '../hooks/use_async';
@@ -16,6 +16,7 @@ import { use_document_title } from '../hooks/use_document_title';
 import { use_busy } from '../hooks/use_busy';
 import { api, error_message } from '../lib/api';
 import { lyrics_fields } from '../lib/forms';
+import { genre_hue } from '../lib/genre_theme';
 
 export function LyricsPage() {
   const { song_id = '' } = useParams();
@@ -51,7 +52,7 @@ export function LyricsPage() {
   use_document_title(state.data ? `${state.data.song.title} Lyrics` : null);
 
   return (
-    <AsyncView state={state} skeleton={<DetailSkeleton />}>
+    <AsyncView state={state} skeleton={<HeroSkeleton />}>
       {({ song, artist, genre, lyrics }) => {
         const actions = is_admin ? (
           <>
@@ -76,7 +77,7 @@ export function LyricsPage() {
                 { label: 'Lyrics' },
               ]}
             />
-            <PageHead title="Lyrics" subtitle={`${song.title} by ${artist.name}`} actions={actions} />
+            <HeroBanner eyebrow="Lyrics" title={song.title} subtitle={`By ${artist.name}`} hue={genre_hue(genre.name)} actions={actions} />
             {(song.youtube_id || song.has_preview) && (
               <div className="media_stack">
                 {song.youtube_id && <YoutubeEmbed video_id={song.youtube_id} title={song.title} />}
