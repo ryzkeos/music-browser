@@ -2672,8 +2672,9 @@ a.stack_nav_button:hover {
 }
 
 .lyrics_text {
-  max-width: 44rem;
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
   padding: var(--space_6) var(--space_5);
   border-left: 3px solid var(--accent);
   background: var(--bg_surface);
