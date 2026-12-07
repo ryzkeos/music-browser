@@ -68,3 +68,6 @@ Things other agents should reuse instead of recreating.
 - `components/entity_card.tsx`: `media_shape="round"` gives circular artist images
 - `styles/tokens.css`: gradient, glow, motion and `--hue_default` tokens for the new panels
 - `components/hero_banner.tsx` now takes `image_url`, `image_shape`, `byline` and string or number stats. It replaces `page_head.tsx` on every page, so reuse it for new pages
+- `components/auth_aside.tsx` (brand panel beside the log in and sign up form), `password_meter.tsx` (strength bar for new passwords), `app_footer.tsx` (footer inside `browse_layout`)
+- `styles/global.css`: song rows, modal, toast, account menu, tables and the profile card share the same tokens. Use `--duration_*` and `--ease_out` for motion and keep `prefers-reduced-motion` fallbacks
+

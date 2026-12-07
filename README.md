@@ -158,3 +158,10 @@ Regular visitors can sign up with an email and a password to get a read only acc
 - Upgraded every page to the new hero header: artist, album, song, lyrics, search, profile, users and import.
 - Added tinted information tiles, a readable lyrics column, section counts, a new 404 page and a glowing log in card.
 
+### v0.32 (2026-12-07)
+
+- Log in and sign up now use a split layout with a brand panel, and sign up shows a password strength bar.
+- Song lists are now rows with number badges and hover motion.
+- Dialogs blur the page behind them and slide in, and messages slide in from the corner.
+- Tables, the profile card and the account menu got the new look, and every page now has a footer.
+
