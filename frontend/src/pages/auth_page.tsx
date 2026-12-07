@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AuthAside } from '../components/auth_aside';
 import { AuthField } from '../components/auth_field';
 import { Modal } from '../components/modal';
 import { EmptyState } from '../components/empty_state';
 import { LogoMark } from '../components/logo_mark';
+import { PasswordMeter } from '../components/password_meter';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { use_document_title } from '../hooks/use_document_title';
@@ -90,85 +92,89 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   return (
-    <form className="auth_card" noValidate onSubmit={handle_submit} aria-busy={is_submitting}>
-      <div className="auth_logo">
-        <LogoMark />
-      </div>
-      <h1 className="auth_title">{is_signup ? 'Create Account' : 'Welcome Back'}</h1>
-      <p className="page_subtitle">
-        {format_text(
-          is_signup
-            ? 'Sign up with your email and a password. Browsing never needs an account.'
-            : 'Log in with your email and password.',
+    <div className="auth_shell">
+      <AuthAside />
+      <form className="auth_card" noValidate onSubmit={handle_submit} aria-busy={is_submitting}>
+        <div className="auth_logo">
+          <LogoMark />
+        </div>
+        <h1 className="auth_title">{is_signup ? 'Create Account' : 'Welcome Back'}</h1>
+        <p className="page_subtitle">
+          {format_text(
+            is_signup
+              ? 'Sign up with your email and a password. Browsing never needs an account.'
+              : 'Log in with your email and password.',
+          )}
+        </p>
+        {is_signup && (
+          <AuthField
+            label="Name"
+            type="text"
+            value={name}
+            error={errors.name}
+            autocomplete="name"
+            autofocus
+            on_change={change('name', set_name)}
+          />
         )}
-      </p>
-      {is_signup && (
         <AuthField
-          label="Name"
-          type="text"
-          value={name}
-          error={errors.name}
-          autocomplete="name"
-          autofocus
-          on_change={change('name', set_name)}
+          label="Email"
+          type="email"
+          value={email}
+          error={errors.email}
+          autocomplete="email"
+          autofocus={!is_signup}
+          on_change={change('email', set_email)}
         />
-      )}
-      <AuthField
-        label="Email"
-        type="email"
-        value={email}
-        error={errors.email}
-        autocomplete="email"
-        autofocus={!is_signup}
-        on_change={change('email', set_email)}
-      />
-      <AuthField
-        label="Password"
-        type="password"
-        value={password}
-        error={errors.password}
-        autocomplete={is_signup ? 'new-password' : 'current-password'}
-        on_help={is_signup ? () => set_is_help_open(true) : undefined}
-        on_change={change('password', set_password)}
-      />
-      {is_signup && (
         <AuthField
-          label="Confirm Password"
+          label="Password"
           type="password"
-          value={confirm}
-          error={errors.confirm}
-          autocomplete="new-password"
-          on_help={() => set_is_help_open(true)}
-          on_change={change('confirm', set_confirm)}
+          value={password}
+          error={errors.password}
+          autocomplete={is_signup ? 'new-password' : 'current-password'}
+          on_help={is_signup ? () => set_is_help_open(true) : undefined}
+          on_change={change('password', set_password)}
         />
-      )}
-      <button type="submit" className="button button_primary button_block" disabled={is_submitting}>
-        {is_submitting && <span className="spinner" aria-hidden="true" />}
-        {is_submitting ? (is_signup ? 'Creating Account…' : 'Logging In…') : is_signup ? 'Create Account' : 'Log In'}
-      </button>
-      <p className="auth_switch">
-        {is_signup ? 'Already have an account?' : 'New here?'}{' '}
-        <Link to={is_signup ? '/login' : '/signup'}>{is_signup ? 'Log In' : 'Sign Up'}</Link>
-      </p>
-      {is_help_open && (
-        <Modal title="Password Rules" on_close={() => set_is_help_open(false)}>
-          <ul className="rule_list">
-            {[
-              `Use ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters.`,
-              'Letters, numbers and symbols are all allowed.',
-              'Type the same password in both fields.',
-              'A longer phrase is easier to remember and harder to guess.',
-            ].map((rule) => (
-              <li key={rule}>{format_text(rule)}</li>
-            ))}
-          </ul>
-          <div className="modal_footer">
-            <button type="button" className="button button_primary" onClick={() => set_is_help_open(false)} data-autofocus>
-              Got It
-            </button>
-          </div>
-        </Modal>
-      )}
-    </form>
+        {is_signup && password && <PasswordMeter password={password} />}
+        {is_signup && (
+          <AuthField
+            label="Confirm Password"
+            type="password"
+            value={confirm}
+            error={errors.confirm}
+            autocomplete="new-password"
+            on_help={() => set_is_help_open(true)}
+            on_change={change('confirm', set_confirm)}
+          />
+        )}
+        <button type="submit" className="button button_primary button_block" disabled={is_submitting}>
+          {is_submitting && <span className="spinner" aria-hidden="true" />}
+          {is_submitting ? (is_signup ? 'Creating Account…' : 'Logging In…') : is_signup ? 'Create Account' : 'Log In'}
+        </button>
+        <p className="auth_switch">
+          {is_signup ? 'Already have an account?' : 'New here?'}{' '}
+          <Link to={is_signup ? '/login' : '/signup'}>{is_signup ? 'Log In' : 'Sign Up'}</Link>
+        </p>
+        {is_help_open && (
+          <Modal title="Password Rules" on_close={() => set_is_help_open(false)}>
+            <ul className="rule_list">
+              {[
+                `Use ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters.`,
+                'Letters, numbers and symbols are all allowed.',
+                'Type the same password in both fields.',
+                'A longer phrase is easier to remember and harder to guess.',
+              ].map((rule) => (
+                <li key={rule}>{format_text(rule)}</li>
+              ))}
+            </ul>
+            <div className="modal_footer">
+              <button type="button" className="button button_primary" onClick={() => set_is_help_open(false)} data-autofocus>
+                Got It
+              </button>
+            </div>
+          </Modal>
+        )}
+      </form>
+    </div>
   );
 }

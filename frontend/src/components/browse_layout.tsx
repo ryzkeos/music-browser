@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { StackProvider } from '../context/stack_context';
+import { AppFooter } from './app_footer';
 import { AppHeader } from './app_header';
 import { StackBar } from './stack_trail';
 import { WallBackground } from './wall_background';
@@ -41,6 +42,7 @@ export function BrowseLayout() {
         <main id="main" key={pathname} className={`page page_enter_${direction}`}>
           <Outlet />
         </main>
+        <AppFooter />
       </div>
     </StackProvider>
   );
